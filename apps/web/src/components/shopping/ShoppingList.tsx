@@ -76,8 +76,13 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
     setStale(listIsStale)
     setList(listIsStale ? null : data)
     setLoading(false)
+    // Refresh saved sandbox links when opening a list after production launch.
+    const hasSandboxLink = (() => {
+      try { return new URL(data?.instacart_cart_url || '').hostname === 'customers.dev.instacart.tools' }
+      catch { return false }
+    })()
     if (!menuError && !listError && !editsError && !recipesError &&
-        (!data || (!listIsStale && !data.instacart_cart_url)) &&
+        (!data || (!listIsStale && (!data.instacart_cart_url || hasSandboxLink))) &&
         menu?.status === 'approved' && autoBuildAttempted.current !== menuId) {
       autoBuildAttempted.current = menuId
       void generateList()
@@ -252,10 +257,10 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
             <button
               type="button"
               onClick={generateList}
-              disabled={generating || savingItems || isTestLink || totalCount === 0}
+              disabled={generating || savingItems || totalCount === 0}
               className="shopping-instacart"
               aria-describedby="instacart-availability"
-              style={{ background: '#003D29', color: '#FAF1E5', border: 'none', height: '46px', padding: '0 18px', borderRadius: '29.5px', fontSize: '0.875rem', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '8px', fontFamily: 'sans-serif', opacity: generating || savingItems || isTestLink || totalCount === 0 ? 0.65 : 1, cursor: generating || savingItems || isTestLink || totalCount === 0 ? 'not-allowed' : 'pointer' }}
+              style={{ background: '#003D29', color: '#FAF1E5', border: 'none', height: '46px', padding: '0 18px', borderRadius: '29.5px', fontSize: '0.875rem', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '8px', fontFamily: 'sans-serif', opacity: generating || savingItems || totalCount === 0 ? 0.65 : 1, cursor: generating || savingItems || totalCount === 0 ? 'not-allowed' : 'pointer' }}
             >
               <img src="/instacart-logo.svg" alt="" style={{ width: '22px', height: '22px', display: 'block' }} />
               {generating ? 'Preparing Instacart…' : 'Shop on Instacart'}
@@ -280,7 +285,7 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
       )}
       {isTestLink && !creatorPreview && (
         <p id="instacart-availability" role="status" style={{ color: '#8a4b20', background: '#fff4e6', padding: '0.75rem 1rem', borderRadius: '8px' }}>
-          Your shopping list is ready to use here or print. Instacart ordering is coming October 2026.
+          {generating ? 'Updating your shopping list for live Instacart ordering…' : 'Tap Shop on Instacart to refresh your shopping link for live ordering.'}
         </p>
       )}
       {!list.instacart_cart_url && (

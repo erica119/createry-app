@@ -93,7 +93,7 @@ export default function StepGrocerySchedule({ familyId, tenantId, onNext, onBack
       {shoppingDays.length > 0 && (
         <div style={{ padding: '1rem', background: '#FBF8F3', borderRadius: '12px', marginBottom: '1.5rem' }}>
           <p style={{ margin: 0, color: '#14231C', fontSize: '0.9rem' }}>
-            🛒 Shopping on <strong>{shoppingDays.map(d => DAYS[d]).join(', ')}</strong>
+            Shopping on <strong>{shoppingDays.map(d => DAYS[d]).join(', ')}</strong>
           </p>
         </div>
       )}

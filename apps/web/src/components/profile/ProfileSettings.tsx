@@ -1,3 +1,4 @@
+import { Bell, CalendarDays, CreditCard, Heart, Salad, Users, UsersRound } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import type { User } from '@supabase/supabase-js'
 import StepDietaryConstraints from '../onboarding/StepDietaryConstraints'
@@ -148,7 +149,7 @@ export default function ProfileSettings({ user, familyId, tenantId, isCreator = 
     await supabase.auth.signOut({ scope: 'local' })
   }
 
-  const sectionBtn = (label: string, s: Section, icon: string) => (
+  const sectionBtn = (label: string, s: Section, icon: React.ReactNode) => (
     <button onClick={() => setSection(s)} style={{
       display: 'flex', alignItems: 'center', gap: '0.75rem',
       padding: '1rem 1.25rem', borderRadius: '12px',
@@ -157,7 +158,7 @@ export default function ProfileSettings({ user, familyId, tenantId, isCreator = 
       cursor: 'pointer', width: '100%', textAlign: 'left' as const,
       fontFamily: 'var(--font-sans)', transition: 'all 0.15s ease',
     }}>
-      <span style={{ fontSize: '1.25rem' }}>{icon}</span>
+      <span aria-hidden="true" style={{ display: 'inline-flex', color: 'var(--color-primary)' }}>{icon}</span>
       <span style={{ fontWeight: '600', color: '#14231C', fontSize: '0.95rem' }}>{label}</span>
       <span style={{ marginLeft: 'auto', color: '#5C6B62' }}>→</span>
     </button>
@@ -176,18 +177,18 @@ export default function ProfileSettings({ user, familyId, tenantId, isCreator = 
 
       {saved && (
         <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '1rem' }}>
-          <p style={{ color: '#15803D', margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>✅ Changes saved!</p>
+          <p style={{ color: '#15803D', margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>Changes saved!</p>
         </div>
       )}
 
       {section === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {sectionBtn('Family Size', 'family', '👨‍👩‍👧')}
-          {sectionBtn('Family Members', 'members', '👨‍👩‍👧‍👦')}
-          {sectionBtn('Dietary Restrictions', 'dietary', '🥗')}
-          {sectionBtn('Weekly Schedule', 'schedule', '📅')}
-          {sectionBtn('Meal Preferences', 'preferences', '❤️')}
-          {sectionBtn('Notifications', 'notifications', '🔔')}
+          {sectionBtn('Family size', 'family', <UsersRound size={20} />)}
+          {sectionBtn('Family members', 'members', <Users size={20} />)}
+          {sectionBtn('Allergies and diets', 'dietary', <Salad size={20} />)}
+          {sectionBtn('Weekly schedule', 'schedule', <CalendarDays size={20} />)}
+          {sectionBtn('Meal preferences', 'preferences', <Heart size={20} />)}
+          {sectionBtn('Notifications', 'notifications', <Bell size={20} />)}
           {isCreator && (
             <a
               href="https://billing.stripe.com/p/login/aFa9AU7GkaUJbPr7VM1RC00"
@@ -195,7 +196,7 @@ export default function ProfileSettings({ user, familyId, tenantId, isCreator = 
               rel="noopener noreferrer"
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'white', border: '1.5px solid #E6E0D5', borderRadius: '12px', padding: '1rem 1.25rem', textDecoration: 'none', color: '#14231C', fontFamily: 'var(--font-sans)', fontWeight: '600', fontSize: '1rem' }}
             >
-              <span>💳 Manage Plan and Billing</span>
+              <span>Manage Plan and Billing</span>
               <span style={{ color: '#5C6B62' }}>→</span>
             </a>
           )}
@@ -215,7 +216,7 @@ export default function ProfileSettings({ user, familyId, tenantId, isCreator = 
                 fontFamily: 'var(--font-sans)', transition: 'all 0.15s ease',
               }}
             >
-              <span style={{ fontSize: '1.25rem' }}>💳</span>
+              <span aria-hidden="true" style={{ display: 'inline-flex', color: 'var(--color-primary)' }}><CreditCard size={20} /></span>
               <span style={{ fontWeight: '600', color: '#14231C', fontSize: '0.95rem' }}>Manage Plan and Billing</span>
               <span style={{ marginLeft: 'auto', color: '#5C6B62' }}>→</span>
             </a>
@@ -352,7 +353,7 @@ export default function ProfileSettings({ user, familyId, tenantId, isCreator = 
               )}
               {pushEnabled && (
                 <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '0.75rem 1rem', fontSize: '0.8rem', color: '#15803D', fontWeight: '600' }}>
-                  ✅ Notifications enabled
+                  Notifications enabled
                 </div>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { BarChart3, UtensilsCrossed } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 
@@ -107,9 +108,8 @@ export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarning
 
   const maxAppearances = Math.max(...data.recipeStats.map(r => r.appearances), 1)
 
-  const statCard = (icon: string, label: string, value: string | number, sub?: string) => (
+  const statCard = (_icon: string, label: string, value: string | number, sub?: string) => (
     <div style={{ background: 'white', borderRadius: '14px', padding: '1.25rem 1.5rem', border: '1px solid #E6E0D5', boxShadow: '0 1px 4px rgba(44,24,16,0.05)' }}>
-      <div style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{icon}</div>
       <div style={{ fontSize: '1.75rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)', lineHeight: 1 }}>{value}</div>
       <div style={{ color: '#3F4D45', fontSize: '0.82rem', marginTop: '0.3rem', fontWeight: '600' }}>{label}</div>
       {sub && <div style={{ color: '#5C6B62', fontSize: '0.75rem', marginTop: '0.15rem' }}>{sub}</div>}
@@ -128,8 +128,8 @@ export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarning
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' }}>
-        {statCard('👨‍👩‍👧', 'Total Users', data.totalUsers, 'on your platform')}
-        {statCard('📅', 'Menus Generated', data.totalMenus, 'all time')}
+        {statCard('', 'Households', data.totalUsers, 'in your app')}
+        {statCard('', 'Menus generated', data.totalMenus, 'all time')}
       </div>
 
       {data.recipeStats.length > 0 && (
@@ -154,7 +154,7 @@ export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarning
                   {r.image_url ? (
                     <img src={r.image_url} alt={r.title} style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />
                   ) : (
-                    <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#F2EEE7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', flexShrink: 0 }}>🍽️</div>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#F2EEE7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', flexShrink: 0, color: '#5C6B62' }}><UtensilsCrossed size={16} aria-hidden="true" /></div>
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: '600', color: '#14231C', fontSize: '0.88rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
@@ -177,7 +177,7 @@ export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarning
 
       {data.recipeStats.length === 0 && (
         <div style={{ textAlign: 'center', padding: '3rem', background: '#F2EEE7', borderRadius: '16px', border: '1px dashed #D3CBBE' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📊</div>
+          <div className="empty-icon" aria-hidden="true"><BarChart3 size={26} /></div>
           <p style={{ color: '#3F4D45', margin: 0 }}>Analytics will fill in as households plan menus with your recipes.</p>
         </div>
       )}

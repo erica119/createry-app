@@ -1,3 +1,4 @@
+import { MailCheck } from 'lucide-react'
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { takeAuthNotice } from '../../lib/verifiedSession'
@@ -78,7 +79,7 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant, creatorI
   if (confirmationSent) {
     return (
       <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', padding: '2rem', textAlign: 'center' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📧</div>
+        <div className="empty-icon" aria-hidden="true"><MailCheck size={26} /></div>
         <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem' }}>Check your email</h2>
         <p style={{ color: '#3F4D45', maxWidth: '360px', lineHeight: 1.6 }}>
           We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account and sign in.
@@ -107,7 +108,7 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant, creatorI
               <div className="login-plan-row"><i>M</i><div><strong>Lemon chicken bowls</strong><small>Tonight · 35 min</small></div><b>01</b></div>
               <div className="login-plan-row"><i>T</i><div><strong>Weeknight taco skillet</strong><small>Tomorrow · 25 min</small></div><b>02</b></div>
               <div className="login-plan-row"><i>W</i><div><strong>Garlic butter pasta</strong><small>Wednesday · 30 min</small></div><b>03</b></div>
-              <div className="login-plan-foot">Recipes → plan → groceries <span>✦</span></div>
+              <div className="login-plan-foot">Recipes → plan → groceries</div>
             </div>
             <div className="login-note login-note-bottom"><span>UP NEXT</span><strong>Shopping list, handled. ↗</strong></div>
           </div>

@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react'
 import WorkspaceFrame from '../shared/WorkspaceFrame'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
@@ -273,12 +274,11 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1rem' }}>
                   {[
-                    { label: 'Total Tenants', value: tenants.length, icon: '🏪', sub: `${tenants.filter(t => t.subscription_status === 'active').length} active` },
-                    { label: 'Total Users', value: totalUsers, icon: '👥', sub: 'across all tenants' },
-                    { label: 'Menus Generated', value: totalMenusGenerated, icon: '📋', sub: 'all time' },
+                    { label: 'Total Tenants', value: tenants.length, sub: `${tenants.filter(t => t.subscription_status === 'active').length} active` },
+                    { label: 'Total Users', value: totalUsers, sub: 'across all tenants' },
+                    { label: 'Menus Generated', value: totalMenusGenerated, sub: 'all time' },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
-                      <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
                       <div style={{ fontSize: '1.75rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.75rem', marginTop: '0.2rem' }}>{stat.sub}</div>
@@ -287,12 +287,11 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
                   {[
-                    { label: 'Total Platform Revenue', value: `$${(totalGross / 100).toFixed(2)}`, icon: '💵', sub: 'gross across all tenants' },
-                    { label: 'Platform Take (20%)', value: `$${(totalPlatform / 100).toFixed(2)}`, icon: '🏦', sub: 'your share' },
-                    { label: 'Stripe Connected', value: tenants.filter(t => t.stripe_onboarded).length, icon: '💳', sub: `of ${tenants.length} tenants` },
+                    { label: 'Total Platform Revenue', value: `$${(totalGross / 100).toFixed(2)}`, sub: 'gross across all tenants' },
+                    { label: 'Platform Take (20%)', value: `$${(totalPlatform / 100).toFixed(2)}`, sub: 'your share' },
+                    { label: 'Stripe Connected', value: tenants.filter(t => t.stripe_onboarded).length, sub: `of ${tenants.length} tenants` },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
-                      <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
                       <div style={{ fontSize: '1.75rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.75rem', marginTop: '0.2rem' }}>{stat.sub}</div>
@@ -350,13 +349,12 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
                   {[
-                    { label: 'Total Gross', value: `$${(totalGross / 100).toFixed(2)}`, icon: '💵' },
-                    { label: 'Platform 20%', value: `$${(totalPlatform / 100).toFixed(2)}`, icon: '🏦' },
-                    { label: 'Paid to Creators', value: `$${(totalCreators / 100).toFixed(2)}`, icon: '👩‍🍳' },
-                    { label: 'Total Units Sold', value: totalUnits, icon: '🧾' },
+                    { label: 'Total Gross', value: `$${(totalGross / 100).toFixed(2)}` },
+                    { label: 'Platform 20%', value: `$${(totalPlatform / 100).toFixed(2)}` },
+                    { label: 'Paid to Creators', value: `$${(totalCreators / 100).toFixed(2)}` },
+                    { label: 'Total Units Sold', value: totalUnits },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
-                      <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
                       <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                     </div>
@@ -364,7 +362,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 {earnings.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '3rem', background: '#F2EEE7', borderRadius: '16px', border: '1px dashed #D3CBBE' }}>
-                    <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>💰</div>
+                    <div className="empty-icon" aria-hidden="true"><Wallet size={26} /></div>
                     <p style={{ color: '#3F4D45', margin: 0 }}>No sales across the platform yet.</p>
                   </div>
                 ) : (
@@ -399,13 +397,12 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
                   {[
-                    { label: 'Total Tenants', value: tenants.length, icon: '🏪' },
-                    { label: 'Total Users', value: totalUsers, icon: '👥' },
-                    { label: 'Stripe Connected', value: tenants.filter(t => t.stripe_onboarded).length, icon: '💳' },
-                    { label: 'Total Recipes', value: tenants.reduce((s, t) => s + t.recipe_count, 0), icon: '📖' },
+                    { label: 'Total Tenants', value: tenants.length },
+                    { label: 'Total Users', value: totalUsers },
+                    { label: 'Stripe Connected', value: tenants.filter(t => t.stripe_onboarded).length },
+                    { label: 'Total Recipes', value: tenants.reduce((s, t) => s + t.recipe_count, 0) },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
-                      <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
                       <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                     </div>
@@ -476,7 +473,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                           {selectedTenant.subscription_status}
                         </span>
                         <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.6rem', borderRadius: '20px', fontWeight: '600', background: selectedTenant.stripe_onboarded ? '#F0FDF4' : '#FFF5F5', color: selectedTenant.stripe_onboarded ? '#15803D' : '#dc2626' }}>
-                          {selectedTenant.stripe_onboarded ? '✓ Stripe connected' : '✗ Stripe not connected'}
+                          {selectedTenant.stripe_onboarded ? 'Stripe connected' : 'Stripe not connected'}
                         </span>
                       </div>
                     </div>
@@ -486,15 +483,14 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                   </div>
                   <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
                     {[
-                      { label: 'Users', value: selectedTenant.user_count, icon: '👥' },
-                      { label: 'Recipes', value: selectedTenant.recipe_count, icon: '📖' },
-                      { label: 'Recipe Packs', value: selectedTenant.pack_count, icon: '📦' },
-                      { label: 'Menus Generated', value: selectedTenant.menu_count, icon: '📋' },
-                      { label: 'Gross Revenue', value: `$${(selectedTenant.gross_cents / 100).toFixed(2)}`, icon: '💵' },
-                      { label: 'Their Earnings (80%)', value: `$${(selectedTenant.gross_cents * 0.8 / 100).toFixed(2)}`, icon: '💰' },
+                      { label: 'Users', value: selectedTenant.user_count },
+                      { label: 'Recipes', value: selectedTenant.recipe_count },
+                      { label: 'Recipe Packs', value: selectedTenant.pack_count },
+                      { label: 'Menus Generated', value: selectedTenant.menu_count },
+                      { label: 'Gross Revenue', value: `$${(selectedTenant.gross_cents / 100).toFixed(2)}` },
+                      { label: 'Their Earnings (80%)', value: `$${(selectedTenant.gross_cents * 0.8 / 100).toFixed(2)}` },
                     ].map(stat => (
                       <div key={stat.label} style={{ background: '#FBF8F3', borderRadius: '10px', padding: '1rem', border: '1px solid #E6E0D5' }}>
-                        <div style={{ fontSize: '1.25rem', marginBottom: '0.3rem' }}>{stat.icon}</div>
                         <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
                         <div style={{ color: '#5C6B62', fontSize: '0.8rem' }}>{stat.label}</div>
                       </div>
@@ -502,7 +498,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                   </div>
                 </div>
                 <div style={{ background: '#FFF8EC', border: '1px solid #F5A623', borderRadius: '12px', padding: '1.25rem 1.5rem' }}>
-                  <p style={{ margin: '0 0 0.5rem', fontWeight: '600', color: '#14231C', fontSize: '0.9rem' }}>⚙️ Tenant ID</p>
+                  <p style={{ margin: '0 0 0.5rem', fontWeight: '600', color: '#14231C', fontSize: '0.9rem' }}>Tenant ID</p>
                   <code style={{ fontSize: '0.85rem', color: '#3F4D45', background: 'rgba(0,0,0,0.05)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>{selectedTenant.id}</code>
                   <p style={{ margin: '0.75rem 0 0', fontSize: '0.8rem', color: '#5C6B62' }}>Use this ID with the Recipe Scraper to import recipes directly into this tenant.</p>
                 </div>
@@ -517,12 +513,11 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
                   {[
-                    { label: 'Total Paid Out', value: `$${(allPayouts.filter(p => p.status === 'paid').reduce((s, p) => s + p.amount_cents, 0) / 100).toFixed(2)}`, icon: '💸' },
-                    { label: 'Platform Fees Collected', value: `$${(allPayouts.reduce((s, p) => s + p.amount_cents, 0) / 100 / 0.8 * 0.2).toFixed(2)}`, icon: '🏦' },
-                    { label: 'Total Payouts', value: allPayouts.length, icon: '🧾' },
+                    { label: 'Total Paid Out', value: `$${(allPayouts.filter(p => p.status === 'paid').reduce((s, p) => s + p.amount_cents, 0) / 100).toFixed(2)}` },
+                    { label: 'Platform Fees Collected', value: `$${(allPayouts.reduce((s, p) => s + p.amount_cents, 0) / 100 / 0.8 * 0.2).toFixed(2)}` },
+                    { label: 'Total Payouts', value: allPayouts.length },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
-                      <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
                       <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
                       <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                     </div>
@@ -530,7 +525,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                 </div>
                 {allPayouts.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '3rem', background: '#F2EEE7', borderRadius: '16px', border: '1px dashed #D3CBBE' }}>
-                    <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>💸</div>
+                    <div className="empty-icon" aria-hidden="true"><Wallet size={26} /></div>
                     <p style={{ color: '#3F4D45', margin: 0 }}>No payouts processed yet.</p>
                   </div>
                 ) : (
@@ -549,7 +544,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                         <div style={{ color: '#5C6B62', fontSize: '0.75rem', fontFamily: 'monospace', wordBreak: 'break-all' }}>{p.stripe_transfer_id || '—'}</div>
                         <div>
                           <span style={{ fontSize: '0.75rem', background: p.status === 'paid' ? '#F0FDF4' : '#FEF9C3', color: p.status === 'paid' ? '#15803D' : '#854D0E', padding: '0.2rem 0.6rem', borderRadius: '20px', fontWeight: '600' }}>
-                            {p.status === 'paid' ? '✓ Paid' : p.status}
+                            {p.status === 'paid' ? 'Paid' : p.status}
                           </span>
                         </div>
                         <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{new Date(p.created_at).toLocaleDateString()}</div>
@@ -573,7 +568,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                     {(['single', 'blog'] as const).map(m => (
                       <button key={m} onClick={() => { setScraperMode(m); setDiscoveredLinks([]); setSelectedLinks(new Set()); setParsedRecipes([]); setScraperError(null) }}
                         style={{ padding: '0.5rem 1.25rem', borderRadius: '8px', border: `2px solid ${scraperMode === m ? '#B8401B' : '#E6E0D5'}`, background: scraperMode === m ? '#B8401B' : 'white', color: scraperMode === m ? 'white' : '#3F4D45', fontWeight: '600', fontSize: '0.875rem', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
-                        {m === 'single' ? '🔗 Single Recipe' : '📰 Blog / Recipe Index'}
+                        {m === 'single' ? 'Single Recipe' : 'Blog / Recipe Index'}
                       </button>
                     ))}
                   </div>
@@ -607,21 +602,21 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
 
                     {scraperSuccess && (
                       <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '10px', padding: '0.875rem 1rem' }}>
-                        <p style={{ color: '#15803D', margin: 0, fontSize: '0.9rem' }}>✅ {scraperSuccess}</p>
+                        <p style={{ color: '#15803D', margin: 0, fontSize: '0.9rem' }}>{scraperSuccess}</p>
                       </div>
                     )}
 
                     {scraperMode === 'single' && (
                       <button onClick={handleParseSingle} disabled={parsing || !scraperUrl.trim()}
                         style={{ background: '#B8401B', color: 'white', border: 'none', padding: '0.875rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: parsing || !scraperUrl.trim() ? 'not-allowed' : 'pointer', opacity: parsing || !scraperUrl.trim() ? 0.6 : 1, fontFamily: 'var(--font-sans)' }}>
-                        {parsing ? 'Parsing...' : '✨ Parse Recipe'}
+                        {parsing ? 'Parsing...' : 'Parse Recipe'}
                       </button>
                     )}
 
                     {scraperMode === 'blog' && discoveredLinks.length === 0 && (
                       <button onClick={handleDiscover} disabled={discovering || !scraperUrl.trim()}
                         style={{ background: '#B8401B', color: 'white', border: 'none', padding: '0.875rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: discovering || !scraperUrl.trim() ? 'not-allowed' : 'pointer', opacity: discovering || !scraperUrl.trim() ? 0.6 : 1, fontFamily: 'var(--font-sans)' }}>
-                        {discovering ? 'Discovering...' : '🔍 Find Recipes'}
+                        {discovering ? 'Discovering...' : 'Find Recipes'}
                       </button>
                     )}
                   </div>
@@ -653,7 +648,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                     </div>
                     <button onClick={handleParseSelected} disabled={parsing || selectedLinks.size === 0}
                       style={{ background: '#B8401B', color: 'white', border: 'none', padding: '0.875rem 1.5rem', borderRadius: '10px', fontSize: '0.95rem', fontWeight: '600', cursor: parsing || selectedLinks.size === 0 ? 'not-allowed' : 'pointer', opacity: parsing || selectedLinks.size === 0 ? 0.6 : 1, fontFamily: 'var(--font-sans)' }}>
-                      {parsing ? 'Parsing...' : `✨ Parse ${selectedLinks.size} Selected Recipe${selectedLinks.size !== 1 ? 's' : ''}`}
+                      {parsing ? 'Parsing...' : `Parse ${selectedLinks.size} Selected Recipe${selectedLinks.size !== 1 ? 's' : ''}`}
                     </button>
                   </div>
                 )}
@@ -666,7 +661,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                       </h3>
                       <button onClick={handleSave} disabled={saving || parsedRecipes.filter(r => r.selected).length === 0 || !scraperTenantId}
                         style={{ background: '#15803D', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.95rem', fontWeight: '600', cursor: 'pointer', opacity: saving ? 0.7 : 1, fontFamily: 'var(--font-sans)' }}>
-                        {saving ? 'Saving...' : `💾 Save to ${tenants.find(t => t.id === scraperTenantId)?.brand_name || 'Tenant'}`}
+                        {saving ? 'Saving...' : `Save to ${tenants.find(t => t.id === scraperTenantId)?.brand_name || 'Tenant'}`}
                       </button>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -678,7 +673,7 @@ export default function OperatorDashboard({ user, onSignOut, accessToken }: Prop
                                 onChange={e => { const next = [...parsedRecipes]; next[i] = { ...next[i], selected: e.target.checked }; setParsedRecipes(next) }} />
                               <span style={{ fontWeight: '700', color: '#14231C', fontSize: '1rem' }}>{r.recipe?.title || 'Parse failed'}</span>
                             </label>
-                            {r.error && <span style={{ fontSize: '0.8rem', color: '#dc2626' }}>⚠️ {r.error}</span>}
+                            {r.error && <span style={{ fontSize: '0.8rem', color: '#dc2626' }}>{r.error}</span>}
                           </div>
                           {r.recipe && (
                             <div style={{ padding: '1rem 1.25rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.875rem' }}>

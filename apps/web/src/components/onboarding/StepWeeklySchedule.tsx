@@ -110,10 +110,10 @@ export default function StepWeeklySchedule({ familyId, tenantId, onNext, onBack 
             </span>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               {([
-                { key: 'breakfast', emoji: '🌅', label: 'Breakfast' },
-                { key: 'lunch', emoji: '☀️', label: 'Lunch' },
-                { key: 'dinner', emoji: '🌙', label: 'Dinner' },
-              ] as const).map(({ key, emoji, label }) => (
+                { key: 'breakfast', label: 'Breakfast' },
+                { key: 'lunch', label: 'Lunch' },
+                { key: 'dinner', label: 'Dinner' },
+              ] as const).map(({ key, label }) => (
                 <button
                   key={key}
                   onClick={() => toggleMeal(day.day_of_week, key)}
@@ -125,7 +125,7 @@ export default function StepWeeklySchedule({ familyId, tenantId, onNext, onBack 
                     transition: 'all 0.15s ease', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap',
                   }}
                 >
-                  {emoji} {label}
+                  {label}
                 </button>
               ))}
             </div>

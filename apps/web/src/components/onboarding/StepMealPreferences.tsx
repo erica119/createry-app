@@ -9,24 +9,24 @@ interface Props {
 }
 
 const CUISINES = [
-  { id: 'italian', label: '🍝 Italian' },
-  { id: 'mexican', label: '🌮 Mexican' },
-  { id: 'asian', label: '🥢 Asian' },
-  { id: 'american', label: '🍔 American' },
-  { id: 'mediterranean', label: '🫒 Mediterranean' },
-  { id: 'indian', label: '🍛 Indian' },
-  { id: 'thai', label: '🍜 Thai' },
-  { id: 'greek', label: '🥙 Greek' },
-  { id: 'french', label: '🥐 French' },
-  { id: 'japanese', label: '🍱 Japanese' },
+  { id: 'italian', label: 'Italian' },
+  { id: 'mexican', label: 'Mexican' },
+  { id: 'asian', label: 'Asian' },
+  { id: 'american', label: 'American' },
+  { id: 'mediterranean', label: 'Mediterranean' },
+  { id: 'indian', label: 'Indian' },
+  { id: 'thai', label: 'Thai' },
+  { id: 'greek', label: 'Greek' },
+  { id: 'french', label: 'French' },
+  { id: 'japanese', label: 'Japanese' },
 ]
 
 const COOK_TIMES = [
-  { id: '15', label: '⚡ 15 min or less' },
-  { id: '30', label: '🕐 30 minutes' },
-  { id: '45', label: '🕑 45 minutes' },
-  { id: '60', label: '🕒 1 hour' },
-  { id: '90', label: '🍲 1.5+ hours (weekends)' },
+  { id: '15', label: '15 min or less' },
+  { id: '30', label: '30 minutes' },
+  { id: '45', label: '45 minutes' },
+  { id: '60', label: '1 hour' },
+  { id: '90', label: '1.5+ hours (weekends)' },
 ]
 
 export default function StepMealPreferences({ familyId, tenantId, onNext, onBack }: Props) {
@@ -107,7 +107,7 @@ export default function StepMealPreferences({ familyId, tenantId, onNext, onBack
               boxShadow: mode === m ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
             }}
           >
-            {m === 'favorites' ? '❤️ Favorites' : '👎 Dislikes'}
+            {m === 'favorites' ? 'Favorites' : 'Dislikes'}
           </button>
         ))}
       </div>

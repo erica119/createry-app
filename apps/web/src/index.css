@@ -706,3 +706,6 @@ a.btn-link {
   .ob-segment button { font-size: .82rem; }
 }
 .ob-consent span { font-weight: 400; }
+
+/* Icon badge used in empty and status states (replaces decorative emoji) */
+.empty-icon { width: 52px; height: 52px; border-radius: 50%; background: #F2EEE7; color: #14231C; display: grid; place-items: center; margin: 0 auto 12px; }

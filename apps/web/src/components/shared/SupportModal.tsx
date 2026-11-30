@@ -1,3 +1,4 @@
+import { CheckCircle2, X } from 'lucide-react'
 import { useState } from 'react'
 
 interface Props {
@@ -63,12 +64,12 @@ export default function SupportModal({ onClose, primaryColor = '#B8401B' }: Prop
             onClick={onClose}
             style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.4rem', cursor: 'pointer', lineHeight: 1, padding: '0.1rem', opacity: 0.8 }}
             aria-label="Close"
-          >✕</button>
+          ><X size={20} /></button>
         </div>
 
         {submitted ? (
           <div style={{ padding: '2rem 1.5rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>✅</div>
+            <div className="empty-icon" aria-hidden="true"><CheckCircle2 size={26} /></div>
             <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem', fontSize: '1.15rem' }}>Message sent!</h3>
             <p style={{ color: '#3F4D45', fontSize: '0.875rem', margin: '0 0 1.5rem' }}>We'll get back to you as soon as possible.</p>
             <button

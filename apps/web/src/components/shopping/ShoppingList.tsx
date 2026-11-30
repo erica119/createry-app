@@ -402,13 +402,13 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
             onClick={markShoppingComplete}
             style={{ background: '#15803D', color: 'white', border: 'none', padding: '0.875rem 2rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
           >
-            ✓ Shopping Complete
+            Shopping Complete
           </button>
         </div>
       )}
       {list.status === 'complete' && (
         <div style={{ marginTop: '1.5rem', textAlign: 'center', padding: '1rem', background: '#f0fdf4', borderRadius: '12px', border: '1px solid #86efac' }}>
-          <p style={{ margin: 0, color: '#15803D', fontWeight: '600', fontSize: '0.95rem' }}>✓ Shopping complete! Enjoy your meals this week.</p>
+          <p style={{ margin: 0, color: '#15803D', fontWeight: '600', fontSize: '0.95rem' }}>Shopping complete! Enjoy your meals this week.</p>
         </div>
       )}
     </div>

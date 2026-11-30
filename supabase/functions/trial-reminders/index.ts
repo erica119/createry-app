@@ -1,8 +1,9 @@
 // Daily job: email creators 7 days before their 30-day free trial ends (day 23).
-// Call once a day from a scheduler with header `x-cron-secret: $CRON_SECRET`.
+// Runs daily at 9:17am Pacific via pg_cron (migration 005), which sends the
+// Vault secret in the `x-cron-secret` header.
 // Pass {"dry_run": true} to see who would be emailed without sending.
 //
-// Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET,
+// Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, optional CRON_SECRET,
 //      RESEND_API_KEY. Sends from hello@createry.app (verified in Resend);
 //      REMINDER_FROM_EMAIL overrides the sender.
 
@@ -74,16 +75,24 @@ Deno.serve(async (req) => {
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-  const secret = Deno.env.get('CRON_SECRET')
-  if (!secret || req.headers.get('x-cron-secret') !== secret) return json({ error: 'Unauthorized' }, 401)
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+
+  // The daily pg_cron job sends the secret kept in Supabase Vault (migration 005).
+  // CRON_SECRET, if set, also works for manual runs.
+  const provided = req.headers.get('x-cron-secret') || ''
+  const envSecret = Deno.env.get('CRON_SECRET')
+  let authorized = !!envSecret && provided === envSecret
+  if (!authorized && provided) {
+    const { data } = await supabase.rpc('verify_trial_reminders_secret', { p_secret: provided })
+    authorized = data === true
+  }
+  if (!authorized) return json({ error: 'Unauthorized' }, 401)
 
   let dryRun = false
   try { dryRun = !!(await req.json())?.dry_run } catch { /* no body */ }
   const from = Deno.env.get('REMINDER_FROM_EMAIL') || 'Erica at Createry <hello@createry.app>'
   const resendKey = Deno.env.get('RESEND_API_KEY')
   if (!resendKey) dryRun = true
-
-  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
   // Trials ending 6 to 8 days from now. The window is wider than a day so a
   // missed run is caught the next day; trial_reminder_sent_at prevents repeats.
@@ -121,7 +130,14 @@ Deno.serve(async (req) => {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${resendKey}` },
-        body: JSON.stringify({ from, to: user.email, subject: email.subject, text: email.text, html: email.html }),
+        body: JSON.stringify({
+          from,
+          to: user.email,
+          reply_to: Deno.env.get('REMINDER_REPLY_TO') || 'erica@momentummasteryhq.com',
+          subject: email.subject,
+          text: email.text,
+          html: email.html,
+        }),
       })
       if (!res.ok) { results.push({ to: user.email, error: `resend ${res.status}` }); continue }
 

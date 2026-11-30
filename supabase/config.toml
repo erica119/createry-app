@@ -433,3 +433,6 @@ verify_jwt = true
 
 [functions.creator-stats]
 verify_jwt = true
+
+[functions.preview-recipe]
+verify_jwt = false

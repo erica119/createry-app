@@ -20,15 +20,35 @@ const DEFAULT_TENANT: TenantConfig = {
   subdomain: 'default',
 }
 
-export async function resolveTenant(): Promise<TenantConfig> {
-  const params = new URLSearchParams(window.location.search)
-  const creatorParam = params.get('creator')
+const ROOT_DOMAINS = ['createry.app']
+const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'api', 'admin', 'studio', 'help', 'mail', 'staging', 'preview'])
 
-  if (creatorParam) {
-    localStorage.setItem('creator_subdomain', creatorParam)
+/** Creator subdomain from the hostname, e.g. littlekitchen.createry.app -> "littlekitchen". */
+export function subdomainFromHost(hostname: string = window.location.hostname): string | null {
+  const host = hostname.toLowerCase()
+  for (const root of ROOT_DOMAINS) {
+    if (host.endsWith(`.${root}`)) {
+      const sub = host.slice(0, -(root.length + 1))
+      if (sub && !sub.includes('.') && !RESERVED_SUBDOMAINS.has(sub)) return sub
+    }
   }
+  return null
+}
 
-  const subdomain = creatorParam || localStorage.getItem('creator_subdomain')
+/** The creator this visit is for: hostname first, then ?creator=, then the last one remembered. */
+export function getRequestedSubdomain(): string | null {
+  const fromHost = subdomainFromHost()
+  const fromParam = new URLSearchParams(window.location.search).get('creator')
+  const explicit = fromHost || fromParam
+  if (explicit) {
+    try { localStorage.setItem('creator_subdomain', explicit) } catch { /* storage unavailable */ }
+    return explicit
+  }
+  try { return localStorage.getItem('creator_subdomain') } catch { return null }
+}
+
+export async function resolveTenant(): Promise<TenantConfig> {
+  const subdomain = getRequestedSubdomain()
 
   if (!subdomain) return DEFAULT_TENANT
 
@@ -56,4 +76,21 @@ export async function resolveTenant(): Promise<TenantConfig> {
 export function clearCreatorSession() {
   localStorage.removeItem('creator_subdomain')
   localStorage.removeItem('pending_tenant_id')
+}
+
+/**
+ * The link a creator shares with their audience. Subdomains need wildcard DNS
+ * on Netlify (*.createry.app). Until VITE_SUBDOMAINS_LIVE=true is set, links use
+ * ?creator= so they always work.
+ */
+export const SUBDOMAINS_LIVE = import.meta.env.VITE_SUBDOMAINS_LIVE === 'true'
+
+export function audienceUrl(subdomain: string | null | undefined): string {
+  if (!subdomain) return ''
+  const slug = encodeURIComponent(subdomain)
+  return SUBDOMAINS_LIVE ? `https://${slug}.createry.app` : `https://createry.app/?creator=${slug}`
+}
+
+export function audienceUrlLabel(subdomain: string | null | undefined): string {
+  return audienceUrl(subdomain).replace(/^https:\/\//, '')
 }

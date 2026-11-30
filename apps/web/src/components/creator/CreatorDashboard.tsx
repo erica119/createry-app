@@ -7,6 +7,7 @@ import { getLocalWeekStartKey } from '../../lib/dates'
 import { firstNameOf } from '../../lib/people'
 import { applyBrandColor, readableBrandColor } from '../../lib/brand'
 import { CalendarDays, ChefHat, Home, Megaphone, Palette, Plus, ShoppingCart, Upload, User as UserIcon } from 'lucide-react'
+import { audienceUrl, audienceUrlLabel } from '../../lib/tenant'
 
 interface CreatorStats {
   paying_subscribers: number
@@ -706,7 +707,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
           {(['sharing', 'packs', 'earnings', 'analytics'] as const).map(v => <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)} aria-current={view === v ? 'page' : undefined}>{TAB_LABELS[v]}</button>)}
           <div className="creator-side-label">ACCOUNT</div>
           {(['branding', 'settings'] as const).map(v => <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)} aria-current={view === v ? 'page' : undefined}>{TAB_LABELS[v]}</button>)}
-          <div className="creator-side-foot"><span>YOUR APP</span><strong>{tenant?.brand_name || 'Createry'}</strong><small>{tenant?.subdomain ? `createry.app/?creator=${tenant.subdomain}` : 'Ready to share'}</small></div>
+          <div className="creator-side-foot"><span>YOUR APP</span><strong>{tenant?.brand_name || 'Createry'}</strong><small>{tenant?.subdomain ? audienceUrlLabel(tenant.subdomain) : 'Ready to share'}</small></div>
         </aside>
         <main className="creator-main">
 
@@ -1435,7 +1436,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 <div>
                   <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Your audience link</label>
                   <div style={{ padding: '0.75rem 1rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#F2EEE7', color: '#3F4D45', fontSize: '0.95rem' }}>
-                    {`https://createry.app/?creator=${tenant?.subdomain || ''}`}
+                    {audienceUrl(tenant?.subdomain)}
                   </div>
                   <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>Share this link to open your branded experience.</p>
                 </div>

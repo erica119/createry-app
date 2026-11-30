@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './CreatorEnablementHub.css'
+import { audienceUrl } from '../../lib/tenant'
 
 type Destination = 'branding' | 'recipes' | 'mealplan' | 'analytics'
 
@@ -50,7 +51,7 @@ export default function CreatorEnablementHub({ creatorId, brandName, subdomain, 
   const [openLesson, setOpenLesson] = useState<number | null>(0)
   const [copied, setCopied] = useState<string | null>(null)
   const [checklistCollapsed, setChecklistCollapsed] = useState(false)
-  const appUrl = subdomain ? `https://createry.app/?creator=${encodeURIComponent(subdomain)}` : ''
+  const appUrl = audienceUrl(subdomain)
   const steps = [
     { id: 'brand', title: 'Make the app yours', detail: 'Add your logo and check your branding.', done: hasLogo, action: 'Open branding', destination: 'branding' as const },
     { id: 'recipes', title: 'Give people meals to start with', detail: `${recipeCount} recipe${recipeCount === 1 ? '' : 's'} in your library. Start with familiar favorites and check their ingredients.`, done: recipeCount >= 5, action: 'Open recipes', destination: 'recipes' as const },

@@ -1,7 +1,10 @@
 import BrandMark from '../shared/BrandMark'
 import { useState } from 'react'
+import { readSignupIntent, clearSignupIntent, slugifyBrand } from '../../lib/signupIntent'
+import { readableBrandColor } from '../../lib/brand'
 import { supabase } from '../../lib/supabase'
 import type { User } from '@supabase/supabase-js'
+import { audienceUrlLabel, SUBDOMAINS_LIVE } from '../../lib/tenant'
 
 interface Props {
   user: User
@@ -12,10 +15,12 @@ const PCLA_VERSION = '2025-07-01'
 export default function CreatorOnboarding({ user }: Props) {
   const [step, setStep] = useState(0)
   const [tenantId, setTenantId] = useState<string | null>(null)
-  const [brandName, setBrandName] = useState('')
-  const [subdomain, setSubdomain] = useState('')
+  const [intent] = useState(() => readSignupIntent())
+  const [brandName, setBrandName] = useState(intent?.brand || '')
+  const [subdomain, setSubdomain] = useState(intent?.brand ? slugifyBrand(intent.brand) : '')
+  const [subdomainTouched, setSubdomainTouched] = useState(false)
   const [tagline, setTagline] = useState('')
-  const [primaryColor, setPrimaryColor] = useState('#B8401B')
+  const [primaryColor, setPrimaryColor] = useState(intent?.color || '#B8401B')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pclaAccepted, setPclaAccepted] = useState(false)
@@ -26,14 +31,20 @@ export default function CreatorOnboarding({ user }: Props) {
   const [subscribing, setSubscribing] = useState(false)
   const [subscribeError, setSubscribeError] = useState<string | null>(null)
 
+  const handleBrandName = (val: string) => {
+    setBrandName(val)
+    if (!subdomainTouched) setSubdomain(slugifyBrand(val))
+  }
+
   const handleSubdomain = (val: string) => {
+    setSubdomainTouched(true)
     setSubdomain(val.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/--+/g, '-'))
   }
 
   const handleSave = async () => {
     if (!brandName.trim()) { setError('Brand name is required.'); return }
-    if (!subdomain.trim()) { setError('Subdomain is required.'); return }
-    if (subdomain.length < 3) { setError('Subdomain must be at least 3 characters.'); return }
+    if (!subdomain.trim()) { setError('Pick a link name for your app.'); return }
+    if (subdomain.length < 3) { setError('Your link name needs at least 3 characters.'); return }
 
     setSaving(true)
     setError(null)
@@ -44,7 +55,7 @@ export default function CreatorOnboarding({ user }: Props) {
         .select('id')
         .eq('subdomain', subdomain)
         .maybeSingle()
-      if (existing) { setError('That subdomain is already taken. Try another.'); setSaving(false); return }
+      if (existing) { setError('That link name is taken. Try another.'); setSaving(false); return }
 
       const { data: tenant, error: tenantError } = await supabase
         .from('tenants')
@@ -72,6 +83,7 @@ export default function CreatorOnboarding({ user }: Props) {
       if (profileError) throw profileError
 
       setTenantId(tenant.id)
+      clearSignupIntent()
       setStep(1)
     } catch (err: any) {
       setError(err.message)
@@ -147,11 +159,11 @@ export default function CreatorOnboarding({ user }: Props) {
             Set up your creator account
           </h1>
           <p style={{ color: '#3F4D45', margin: '0 0 1rem', fontSize: '0.95rem' }}>
-            Step {step + 1} of 4 — {['Brand Setup', 'Content License Agreement', 'AI Disclosure', 'Choose Your Plan'][step]}
+            Step {step + 1} of 4: {['Brand setup', 'Content license', 'AI disclosure', 'Choose your plan'][step]}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
             {[0,1,2,3].map(i => (
-              <div key={i} style={{ width: i === step ? '24px' : '8px', height: '8px', borderRadius: '4px', background: i <= step ? '#B8401B' : '#E6E0D5', transition: 'all 0.3s ease' }} />
+              <div key={i} style={{ width: i === step ? '24px' : '8px', height: '8px', borderRadius: '4px', background: i <= step ? '#14231C' : '#E6E0D5', transition: 'all 0.3s ease' }} />
             ))}
           </div>
         </div>
@@ -163,14 +175,14 @@ export default function CreatorOnboarding({ user }: Props) {
               <div>
                 <label style={labelStyle}>Brand name *</label>
                 <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0 0 0.5rem' }}>This is what your audience will see</p>
-                <input type="text" value={brandName} onChange={e => setBrandName(e.target.value)} placeholder="e.g. Healthy with Hannah" style={inputStyle} />
+                <input type="text" value={brandName} onChange={e => handleBrandName(e.target.value)} placeholder="e.g. Healthy with Hannah" style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle}>Subdomain *</label>
-                <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0 0 0.5rem' }}>Your app will live at <strong>{subdomain || 'yourname'}.createry.app</strong></p>
+                <label style={labelStyle}>App link name *</label>
+                <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0 0 0.5rem' }}>Your audience link: <strong>{audienceUrlLabel(subdomain || 'yourname')}</strong></p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <input type="text" value={subdomain} onChange={e => handleSubdomain(e.target.value)} placeholder="yourname" style={{ ...inputStyle, flex: 1 }} />
-                  <span style={{ color: '#3F4D45', fontWeight: '500', whiteSpace: 'nowrap' }}>.createry.app</span>
+                  {SUBDOMAINS_LIVE && <span style={{ color: '#3F4D45', fontWeight: '500', whiteSpace: 'nowrap' }}>.createry.app</span>}
                 </div>
               </div>
               <div>
@@ -186,8 +198,12 @@ export default function CreatorOnboarding({ user }: Props) {
                     <p style={{ margin: 0, color: '#5C6B62', fontSize: '0.8rem' }}>Used for buttons and accents throughout your app</p>
                   </div>
                 </div>
-                <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', borderRadius: '10px', background: primaryColor, color: 'white', fontWeight: '600', fontSize: '0.875rem', textAlign: 'center' }}>
-                  Preview: Button color
+                <div aria-hidden="true" style={{ marginTop: '0.75rem', border: '1px solid #E6E0D5', borderRadius: '14px', overflow: 'hidden' }}>
+                  <div style={{ background: readableBrandColor(primaryColor), color: 'white', padding: '0.7rem 1rem', fontWeight: 700, fontSize: '0.9rem' }}>{brandName.trim() || 'Your brand'}</div>
+                  <div style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', background: '#FBF8F3' }}>
+                    <span style={{ fontSize: '0.85rem', color: '#3F4D45' }}>This week: 7 dinners planned</span>
+                    <span style={{ background: readableBrandColor(primaryColor), color: 'white', borderRadius: '999px', padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 600 }}>Shop</span>
+                  </div>
                 </div>
               </div>
               {error && (

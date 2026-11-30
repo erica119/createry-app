@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react'
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -17,9 +18,9 @@ interface FamilyMembersProps {
 }
 
 const AGE_RANGES = [
-  { value: "child", label: "Child", sublabel: "under 12", emoji: "🧒" },
-  { value: "teen", label: "Teen", sublabel: "12–17", emoji: "🧑" },
-  { value: "adult", label: "Adult", sublabel: "18+", emoji: "👤" },
+  { value: "child", label: "Child", sublabel: "under 12" },
+  { value: "teen", label: "Teen", sublabel: "12–17" },
+  { value: "adult", label: "Adult", sublabel: "18+" },
 ];
 
 const DIETARY_OPTIONS = [
@@ -139,7 +140,7 @@ export default function FamilyMembers({ familyId, tenantId }: FamilyMembersProps
   }
 
   const ageEmoji = (range: string) =>
-    AGE_RANGES.find((a) => a.value === range)?.emoji ?? "👤";
+    (AGE_RANGES.find((a) => a.value === range)?.label ?? "Adult").charAt(0);
 
   if (loading) return (
     <div style={{ padding: "1rem", color: "var(--color-text-light, #888)", fontSize: "0.9rem" }}>
@@ -160,9 +161,9 @@ export default function FamilyMembers({ familyId, tenantId }: FamilyMembersProps
           color: "#8a7a5e",
           fontSize: "0.9rem",
         }}>
-          <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>👨‍👩‍👧‍👦</div>
+          <div className="empty-icon" aria-hidden="true"><Users size={26} /></div>
           <div style={{ fontWeight: 600, marginBottom: "0.25rem" }}>No family members yet</div>
-          <div>Add individual members so Claude can personalize meals for everyone.</div>
+          <div>Add each person so we can plan meals everyone will eat.</div>
         </div>
       )}
 
@@ -356,7 +357,6 @@ function MemberForm({ draft, setDraft, onSave, onCancel, toggleRestriction, savi
                 color: draft.age_range === a.value ? "var(--color-primary, #5c7c3f)" : "#6b5a3e",
               }}
             >
-              <div>{a.emoji}</div>
               <div>{a.label}</div>
               <div style={{ fontSize: "0.68rem", opacity: 0.7 }}>{a.sublabel}</div>
             </button>

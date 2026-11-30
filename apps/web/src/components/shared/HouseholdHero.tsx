@@ -30,7 +30,7 @@ export default function HouseholdHero({ tenant, recipeCount, hasMenu, instacartL
         <p>{instacartLive ? 'Your list is ready. Open it in Instacart to pick your store, review products and check out.' : 'Build your list from this week’s menu, then send it to Instacart in one tap.'}</p>
         <button onClick={() => onNavigate(hasMenu ? 'shopping' : 'recipes')}>{hasMenu ? 'Explore shopping ↗' : 'Explore recipes ↗'}</button></div>
       <div className="instacart-art" aria-hidden="true"><div className="partner-lockup"><img src="/brand/createry-wordmark.svg" alt="" /><span>×</span><div><img src="/instacart-logo.svg" alt="" /><strong>Instacart</strong></div></div>
-        <div className="cart-illustration"><span className="cart-illustration-title">YOUR WEEKLY LIST</span><span>✓ Fresh ingredients</span><span>✓ Your favorite recipes</span><span>✓ Ready to review</span><div className="cart-illustration-footer"><span>Createry</span><span>→</span><span>Instacart</span></div></div></div>
+        <div className="cart-illustration"><span className="cart-illustration-title">YOUR WEEKLY LIST</span><span>Fresh ingredients</span><span>Your favorite recipes</span><span>Ready to review</span><div className="cart-illustration-footer"><span>Createry</span><span>→</span><span>Instacart</span></div></div></div>
     </>}
     <div className="creator-hero-controls" aria-label="Banner controls">{[0, 1].map(index => <button key={index} className={slide === index ? 'active' : ''} onClick={() => setSlide(index)} aria-label={`Show banner ${index + 1}: ${index === 0 ? 'Meal planning' : 'Instacart'}`} aria-current={slide === index ? 'true' : undefined} />)}</div>
   </section>

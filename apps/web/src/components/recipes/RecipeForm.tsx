@@ -1,3 +1,4 @@
+import { ImagePlus } from 'lucide-react'
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useRef } from 'react'
@@ -212,7 +213,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
                     textTransform: 'capitalize' as const,
                   }}
                 >
-                  {c === 'simple' ? '⚡ Simple' : c === 'moderate' ? '🕐 Moderate' : '👨‍🍳 Complex'}
+                  {c === 'simple' ? 'Simple' : c === 'moderate' ? 'Moderate' : 'Complex'}
                 </button>
               )
             })}
@@ -252,7 +253,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
               <img src={imagePreview} alt="Preview" style={{ maxHeight: '200px', borderRadius: '8px', objectFit: 'cover', width: '100%' }} />
             ) : (
               <>
-                <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📷</div>
+                <div className="empty-icon" aria-hidden="true"><ImagePlus size={26} /></div>
                 <p style={{ margin: 0, color: '#5C6B62', fontSize: '0.875rem' }}>Click to upload a photo</p>
               </>
             )}
@@ -271,7 +272,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
             rows={6}
             style={{ ...inputStyle, resize: 'vertical' as const }}
           />
-          {ingredientIssues.length > 0 && <div role="alert" style={{ color: '#b45309', fontSize: '0.8rem', marginTop: '0.5rem' }}>{ingredientIssues.map(issue => <p key={issue} style={{ margin: '0.25rem 0' }}>⚠ {issue}</p>)}</div>}
+          {ingredientIssues.length > 0 && <div role="alert" style={{ color: '#b45309', fontSize: '0.8rem', marginTop: '0.5rem' }}>{ingredientIssues.map(issue => <p key={issue} style={{ margin: '0.25rem 0' }}>{issue}</p>)}</div>}
         </div>
 
         {/* Instructions */}

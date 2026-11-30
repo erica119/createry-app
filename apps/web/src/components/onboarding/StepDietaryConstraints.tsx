@@ -9,25 +9,25 @@ interface Props {
 }
 
 const ALLERGIES = [
-  { id: 'peanuts', label: '🥜 Peanuts', type: 'allergy' },
-  { id: 'tree_nuts', label: '🌰 Tree Nuts', type: 'allergy' },
-  { id: 'dairy', label: '🥛 Dairy', type: 'intolerance' },
-  { id: 'eggs', label: '🥚 Eggs', type: 'allergy' },
-  { id: 'gluten', label: '🌾 Gluten', type: 'intolerance' },
-  { id: 'soy', label: '🫘 Soy', type: 'allergy' },
-  { id: 'shellfish', label: '🦐 Shellfish', type: 'allergy' },
-  { id: 'fish', label: '🐟 Fish', type: 'allergy' },
+  { id: 'peanuts', label: 'Peanuts', type: 'allergy' },
+  { id: 'tree_nuts', label: 'Tree Nuts', type: 'allergy' },
+  { id: 'dairy', label: 'Dairy', type: 'intolerance' },
+  { id: 'eggs', label: 'Eggs', type: 'allergy' },
+  { id: 'gluten', label: 'Gluten', type: 'intolerance' },
+  { id: 'soy', label: 'Soy', type: 'allergy' },
+  { id: 'shellfish', label: 'Shellfish', type: 'allergy' },
+  { id: 'fish', label: 'Fish', type: 'allergy' },
 ]
 
 const DIETS = [
-  { id: 'vegetarian', label: '🥦 Vegetarian', type: 'lifestyle' },
-  { id: 'vegan', label: '🌱 Vegan', type: 'lifestyle' },
-  { id: 'pescatarian', label: '🐠 Pescatarian', type: 'lifestyle' },
-  { id: 'keto', label: '🥑 Keto', type: 'preference' },
-  { id: 'paleo', label: '🍖 Paleo', type: 'preference' },
-  { id: 'halal', label: '☪️ Halal', type: 'religious' },
-  { id: 'kosher', label: '✡️ Kosher', type: 'religious' },
-  { id: 'gluten_free', label: '🚫 Gluten-Free', type: 'intolerance' },
+  { id: 'vegetarian', label: 'Vegetarian', type: 'lifestyle' },
+  { id: 'vegan', label: 'Vegan', type: 'lifestyle' },
+  { id: 'pescatarian', label: 'Pescatarian', type: 'lifestyle' },
+  { id: 'keto', label: 'Keto', type: 'preference' },
+  { id: 'paleo', label: 'Paleo', type: 'preference' },
+  { id: 'halal', label: 'Halal', type: 'religious' },
+  { id: 'kosher', label: 'Kosher', type: 'religious' },
+  { id: 'gluten_free', label: 'Gluten-Free', type: 'intolerance' },
 ]
 
 export default function StepDietaryConstraints({ familyId, tenantId, onNext, onBack }: Props) {

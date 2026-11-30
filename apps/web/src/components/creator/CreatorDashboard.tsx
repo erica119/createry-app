@@ -6,7 +6,7 @@ import { getVerifiedAccessToken, handleMenuAuthError } from '../../lib/verifiedS
 import { getLocalWeekStartKey } from '../../lib/dates'
 import { firstNameOf } from '../../lib/people'
 import { applyBrandColor, readableBrandColor } from '../../lib/brand'
-import { CalendarDays, ChefHat, Home, Megaphone, Palette, Plus, ShoppingCart, Upload, User as UserIcon } from 'lucide-react'
+import { AlertTriangle, CalendarDays, CheckCircle2, ChefHat, ClipboardList, Home, Lock, Megaphone, Menu, Palette, Plus, ShoppingCart, Upload, User as UserIcon, UtensilsCrossed } from 'lucide-react'
 import { audienceUrl, audienceUrlLabel } from '../../lib/tenant'
 
 interface CreatorStats {
@@ -97,7 +97,7 @@ function RecipeCard({ recipe, tenantId, onSelect, onDelete, onImageUpdated, isFa
         <div className="creator-recipe-actions">
           <button onClick={onSelect}>View recipe</button>
           <button onClick={() => imageInputRef.current?.click()} disabled={uploadingImage}>{uploadingImage ? 'Uploading…' : 'Photo'}</button>
-          <button onClick={() => onToggleFavorite?.(recipe.id)} aria-label={isFavorite ? `Remove ${recipe.title} from favorites` : `Add ${recipe.title} to favorites`}>{isFavorite ? '♥ Saved' : '♡ Save'}</button>
+          <button onClick={() => onToggleFavorite?.(recipe.id)} aria-label={isFavorite ? `Remove ${recipe.title} from favorites` : `Add ${recipe.title} to favorites`}>{isFavorite ? 'Saved' : 'Save'}</button>
           <button className="delete" onClick={onDelete} aria-label={`Delete ${recipe.title}`}>Delete</button>
         </div>
         <input ref={imageInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
@@ -586,7 +586,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '520px', width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🍽️</div>
+          <div className="empty-icon" aria-hidden="true"><UtensilsCrossed size={26} /></div>
           <h1 style={{ fontFamily: 'var(--font-display)', color: '#14231C', fontSize: '2rem', margin: '0 0 0.5rem' }}>Choose your plan</h1>
           <p style={{ color: '#3F4D45', margin: 0 }}>Your first 30 days are free. You won't be charged until day 31, and you can cancel anytime.</p>
         </div>
@@ -641,7 +641,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   if (isPastDue) return (
     <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '480px', width: '100%', textAlign: 'center' }}>
-        <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>⚠️</div>
+        <div className="empty-icon" aria-hidden="true"><AlertTriangle size={26} /></div>
         <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.75rem' }}>Payment issue</h2>
         <p style={{ color: '#3F4D45', marginBottom: '1.5rem' }}>There was a problem with your last payment. Please update your billing info to restore access.</p>
         <a href="https://billing.stripe.com/p/login/aFa9AU7GkaUJbPr7VM1RC00" target="_blank" rel="noopener noreferrer"
@@ -659,7 +659,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   if (isCancelled) return (
     <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '480px', width: '100%', textAlign: 'center' }}>
-        <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🔒</div>
+        <div className="empty-icon" aria-hidden="true"><Lock size={26} /></div>
         <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.75rem' }}>Subscription ended</h2>
         <p style={{ color: '#3F4D45', marginBottom: '1.5rem' }}>Your Createry creator subscription has ended. Reactivate to access your dashboard.</p>
         <button onClick={() => setSubscription(null)} style={{ background: color, color: 'white', border: 'none', padding: '0.75rem 2rem', borderRadius: '10px', fontWeight: '600', cursor: 'pointer', fontSize: '0.95rem', fontFamily: 'var(--font-sans)' }}>
@@ -683,7 +683,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
           <div className="creator-topbar-right">
             <span className="nav-greeting">Hi, {firstNameOf(user, 'Creator')}!</span>
             <button className="creator-signout" onClick={onSignOut}>Sign out</button>
-            <button className="creator-menu-toggle" onClick={() => setMenuOpen(o => !o)} aria-label="Open creator navigation" aria-expanded={menuOpen}>☰</button>
+            <button className="creator-menu-toggle" onClick={() => setMenuOpen(o => !o)} aria-label="Open creator navigation" aria-expanded={menuOpen}><Menu size={22} /></button>
           </div>
         </div>
         {menuOpen && (
@@ -737,7 +737,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 </div>
                 <div className="instacart-art" aria-hidden="true">
                   <div className="partner-lockup"><img src="/brand/createry-wordmark.svg" alt="" /><span>×</span><div><img src="/instacart-logo.svg" alt="" /><strong>Instacart</strong></div></div>
-                  <div className="cart-illustration"><span className="cart-illustration-title">YOUR WEEKLY LIST</span><span>✓ Fresh ingredients</span><span>✓ Your favorite recipes</span><span>✓ Ready to review</span><div className="cart-illustration-footer"><span>Createry</span><span>→</span><span>Instacart</span></div></div>
+                  <div className="cart-illustration"><span className="cart-illustration-title">YOUR WEEKLY LIST</span><span>Fresh ingredients</span><span>Your favorite recipes</span><span>Ready to review</span><div className="cart-illustration-footer"><span>Createry</span><span>→</span><span>Instacart</span></div></div>
                 </div>
               </>}
               <div className="creator-hero-controls" aria-label="Banner controls">
@@ -782,7 +782,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             ) : creatorMenuStatus !== 'approved' ? (
               <div style={{ background: '#FFF9F0', borderRadius: '16px', border: `1.5px solid ${color}`, padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.4rem' }}>📋</div>
+                  <div className="empty-icon" aria-hidden="true"><ClipboardList size={26} /></div>
                   <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>Your menu is ready to review</h2>
                   <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Take a look at this week's meal plan and approve it when ready.</p>
                 </div>
@@ -793,7 +793,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             ) : !creatorShoppingStatus ? (
               <div style={{ background: '#F0FDF4', borderRadius: '16px', border: '1.5px solid #15803D', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.4rem' }}>🛒</div>
+                  <div className="empty-icon" aria-hidden="true"><ShoppingCart size={26} /></div>
                   <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>Time to build your shopping list</h2>
                   <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Your menu is approved — head to your meal plan to generate a list.</p>
                 </div>
@@ -803,7 +803,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               </div>
             ) : (
               <div style={{ background: '#F0FDF4', borderRadius: '16px', border: '1px solid #86efac', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <span style={{ fontSize: '1.75rem' }}>✅</span>
+                <CheckCircle2 size={26} aria-hidden="true" />
                 <div>
                   <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>You're all set this week!</h2>
                   <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Menu approved and shopping list ready. Enjoy your meals.</p>
@@ -853,10 +853,10 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                     <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.5rem', color: '#14231C', fontSize: '1.3rem', lineHeight: 1.2 }}>{recipe.title}</h3>
                     <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                       {recipe.cook_time_minutes && (
-                        <span style={{ fontSize: '0.8rem', color: '#3F4D45' }}>🕐 {recipe.cook_time_minutes} min</span>
+                        <span style={{ fontSize: '0.8rem', color: '#3F4D45' }}>{recipe.cook_time_minutes} min</span>
                       )}
                       {recipe.servings && (
-                        <span style={{ fontSize: '0.8rem', color: '#3F4D45' }}>👥 {recipe.servings} servings</span>
+                        <span style={{ fontSize: '0.8rem', color: '#3F4D45' }}>{recipe.servings} servings</span>
                       )}
                     </div>
                   </div>
@@ -974,7 +974,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 <button onClick={() => setShowRecipeForm(true)} style={{ background: color, color: 'white', border: 'none', padding: '0.6rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-sans)' }}>+ Add Recipe</button>
               </div>
             </div>
-            <input type="text" placeholder="🔍 Search recipes..." value={recipeSearch} onChange={e => setRecipeSearch(e.target.value)}
+            <input type="text" placeholder="Search recipes..." value={recipeSearch} onChange={e => setRecipeSearch(e.target.value)}
               style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box', marginBottom: '1rem' }} />
             <div className="creator-recipe-grid">
               {filteredRecipes.map(recipe => (
@@ -1073,7 +1073,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Bundle recipes into packs your audience can purchase.</p>
               </div>
               <button onClick={() => setShowPackForm(!showPackForm)} style={{ background: color, color: 'white', border: 'none', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-sans)' }}>
-                {showPackForm ? '✕ Cancel' : '+ New Pack'}
+                {showPackForm ? 'Cancel' : '+ New Pack'}
               </button>
             </div>
 
@@ -1102,7 +1102,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                       onChange={e => setNewPackCsvFile(e.target.files?.[0] || null)}
                       style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.875rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', cursor: 'pointer', boxSizing: 'border-box' as const }}
                     />
-                    {newPackCsvFile && <p style={{ color: '#15803D', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>✓ {newPackCsvFile.name} selected</p>}
+                    {newPackCsvFile && <p style={{ color: '#15803D', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>{newPackCsvFile.name} selected</p>}
                   </div>
                   {packSaveError && <p style={{ color: '#dc2626', fontSize: '0.85rem', margin: '0' }}>{packSaveError}</p>}
                   <button
@@ -1238,7 +1238,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                     </div>
                     {pack.description && <p style={{ color: '#3F4D45', margin: '0 0 0.75rem', fontSize: '0.875rem', lineHeight: 1.5 }}>{pack.description}</p>}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#5C6B62' }}>👑 {pack.recipes?.[0]?.count || 0} premium recipes</span>
+                      <span style={{ fontSize: '0.8rem', color: '#5C6B62' }}>{pack.recipes?.[0]?.count || 0} premium recipes</span>
                       <button onClick={async () => { if (confirm('Delete this pack?')) { await supabase.from('recipe_packs').delete().eq('id', pack.id); fetchPacks() } }} style={{ background: 'none', border: 'none', color: '#5C6B62', cursor: 'pointer', fontSize: '0.85rem' }}>Delete</button>
                     </div>
                   </div>
@@ -1261,7 +1261,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               />
             ) : (
               <div style={{ textAlign: 'center', padding: '3rem 2rem', background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5' }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🛒</div>
+                <div className="empty-icon" aria-hidden="true"><ShoppingCart size={26} /></div>
                 <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem' }}>No meal plan yet</h3>
                 <p style={{ color: '#3F4D45', margin: '0 0 1.5rem', fontSize: '0.9rem' }}>Generate a meal plan first to build your shopping list.</p>
                 <button onClick={() => setView('mealplan')} style={{ background: color, color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
@@ -1449,7 +1449,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                         disabled={uploadingLogo}
                         style={{ background: 'none', border: `1.5px solid ${color}`, color, padding: '0.45rem 1rem', borderRadius: '8px', fontSize: '0.85rem', cursor: uploadingLogo ? 'not-allowed' : 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)', opacity: uploadingLogo ? 0.6 : 1 }}
                       >
-                        {uploadingLogo ? 'Uploading...' : logoUrl ? '🖼 Change logo' : 'Upload logo'}
+                        {uploadingLogo ? 'Uploading...' : logoUrl ? 'Change logo' : 'Upload logo'}
                       </button>
                       <p style={{ color: '#5C6B62', fontSize: '0.78rem', margin: '0.4rem 0 0' }}>JPG or PNG, max 2MB</p>
                     </div>
@@ -1480,14 +1480,14 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 </div>
 
                 <button onClick={saveBranding} disabled={savingBranding} style={{ background: color, color: 'white', border: 'none', padding: '0.875rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: savingBranding ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-sans)', opacity: savingBranding ? 0.7 : 1 }}>
-                  {brandingSaved ? '✓ Saved!' : savingBranding ? 'Saving...' : 'Save branding'}
+                  {brandingSaved ? 'Saved!' : savingBranding ? 'Saving...' : 'Save branding'}
                 </button>
 
                 <div style={{ borderTop: '1px solid #E6E0D5', paddingTop: '1.25rem' }}>
                   <h4 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem', fontSize: '1rem' }}>Stripe Payouts</h4>
                   <p style={{ color: '#3F4D45', fontSize: '0.85rem', margin: '0 0 1rem', lineHeight: 1.5 }}>
                     {tenant?.stripe_onboarded
-                      ? "✅ Your Stripe account is connected. You'll receive payouts automatically."
+                      ? "Your Stripe account is connected. You'll receive payouts automatically."
                       : 'Connect your Stripe account to receive payouts when users purchase your recipe packs.'}
                   </p>
                   {stripeError && <p style={{ color: '#dc2626', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>{stripeError}</p>}
@@ -1523,7 +1523,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                       disabled={connectingStripe}
                       style={{ background: '#635BFF', color: 'white', border: 'none', padding: '0.875rem 1.5rem', borderRadius: '10px', fontSize: '0.95rem', fontWeight: '600', cursor: connectingStripe ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-sans)', opacity: connectingStripe ? 0.7 : 1 }}
                     >
-                      {connectingStripe ? 'Redirecting...' : '💳 Connect Stripe Account'}
+                      {connectingStripe ? 'Redirecting...' : 'Connect Stripe Account'}
                     </button>
                   )}
                 </div>

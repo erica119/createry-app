@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { applyRecipeOverrides, getRecipeOverrides } from '../../lib/recipeOverrides'
 import WeekCalendarPicker from './WeekCalendarPicker'
-import { CalendarDays, ChevronLeft, ChevronRight, Lock, Plus, Trash2, UtensilsCrossed } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Lock, Plus, Trash2, UtensilsCrossed, X } from 'lucide-react'
 
 type Meal = 'breakfast' | 'lunch' | 'dinner'
 
@@ -403,7 +403,7 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
               <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', color: '#14231C' }}>
                 {menu.menu_data.days[swapDay.day]?.[swapDay.meal] ? 'Swap' : 'Add'} {swapDay.meal} on {FULL_DAY_NAMES[parseInt(swapDay.day)]}
               </h3>
-              <button onClick={() => setSwapDay(null)} style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer', color: '#3F4D45' }}>✕</button>
+              <button onClick={() => setSwapDay(null)} style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer', color: '#3F4D45' }} aria-label="Close"><X size={20} /></button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {allRecipes.filter(r => r.is_active && !isLocked(r) && r.meal_type?.includes(swapDay?.meal || '')).map(recipe => (

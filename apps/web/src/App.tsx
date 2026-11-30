@@ -10,7 +10,7 @@ import { resolveTenant, clearCreatorSession, getRequestedSubdomain, subdomainFro
 import { getLocalWeekStartKey, addDaysToKey } from './lib/dates'
 import { firstNameOf } from './lib/people'
 import { applyBrandColor, readableBrandColor } from './lib/brand'
-import { BookOpen, CalendarDays, CheckCircle2, ChefHat, ClipboardList, Clock, Flame, Heart, Home, Loader2, Lock, Repeat, ShoppingCart, User as UserIcon, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, CheckCircle2, ChefHat, ClipboardList, Clock, Flame, Heart, Home, Loader2, Lock, Repeat, ShoppingCart, User as UserIcon, Users, X } from 'lucide-react'
 import type { TenantConfig } from './lib/tenant'
 import type { User } from '@supabase/supabase-js'
 import OnboardingWizard from './components/onboarding/OnboardingWizard'
@@ -762,7 +762,7 @@ export default function App() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
                     <h3 style={{ margin: 0, fontSize: '1rem', color: '#14231C', fontWeight: '600', lineHeight: 1.3 }}>{recipe.title}</h3>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexShrink: 0, marginLeft: '0.5rem' }}>
-                      {recipe.source === 'user' && recipe.created_by === user?.id && <button onClick={async e => { e.stopPropagation(); if (confirm('Delete your personal recipe?')) { const { data, error } = await supabase.from('recipes').delete().eq('id', recipe.id).select('id').single(); if (error || !data) alert('Could not delete this recipe. Please try again.'); else fetchRecipes() } }} style={{ background: 'none', border: 'none', color: '#5C6B62', cursor: 'pointer', fontSize: '1rem', padding: '0.1rem', lineHeight: 1 }} title="Delete personal recipe">✕</button>}
+                      {recipe.source === 'user' && recipe.created_by === user?.id && <button onClick={async e => { e.stopPropagation(); if (confirm('Delete your personal recipe?')) { const { data, error } = await supabase.from('recipes').delete().eq('id', recipe.id).select('id').single(); if (error || !data) alert('Could not delete this recipe. Please try again.'); else fetchRecipes() } }} style={{ background: 'none', border: 'none', color: '#5C6B62', cursor: 'pointer', fontSize: '1rem', padding: '0.1rem', lineHeight: 1 }} title="Delete personal recipe" aria-label="Delete personal recipe"><X size={14} /></button>}
                       <button onClick={e => toggleFavorite(e, recipe.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem', padding: '0.1rem', lineHeight: 1 }} title={favorites.has(recipe.id) ? 'Remove from favorites' : 'Add to favorites'} aria-label={favorites.has(recipe.id) ? 'Remove from favorites' : 'Add to favorites'}><Heart size={20} aria-hidden="true" color={favorites.has(recipe.id) ? 'var(--brand-color)' : '#5C6B62'} fill={favorites.has(recipe.id) ? 'var(--brand-color)' : 'none'} /></button>
                     </div>
                   </div>

@@ -113,8 +113,8 @@ export default function StepFamilySize({ user, tenantId, familyId, onNext }: Pro
       </div>
 
       {[
-        { label: '👨‍👩‍👧 Adults', value: adults, min: 1, set: setAdults },
-        { label: '🧒 Children', value: children, min: 0, set: setChildren },
+        { label: 'Adults', value: adults, min: 1, set: setAdults },
+        { label: 'Children', value: children, min: 0, set: setChildren },
       ].map(({ label, value, min, set }) => (
         <div key={label} style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',

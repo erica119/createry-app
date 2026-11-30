@@ -385,7 +385,7 @@ export default function RecipeModal({ recipe, onClose, familyId, onSaved }: Prop
             <>
               {saved && (
                 <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '0.75rem 1rem', marginBottom: '1rem' }}>
-                  <p style={{ color: '#15803d', margin: 0, fontSize: '0.85rem', fontWeight: '600' }}>✓ Recipe updated</p>
+                  <p style={{ color: '#15803d', margin: 0, fontSize: '0.85rem', fontWeight: '600' }}>Recipe updated</p>
                 </div>
               )}
 

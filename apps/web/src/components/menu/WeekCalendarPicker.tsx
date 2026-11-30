@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getLocalWeekStartKey } from '../../lib/dates'
 
 interface Props {
   currentWeekDate: string
@@ -25,7 +26,7 @@ export default function WeekCalendarPicker({ currentWeekDate, onSelectWeek, onCl
   const [viewMonth, setViewMonth] = useState(current.getUTCMonth())
 
   const today = new Date()
-  const todayWeekStart = toDateStr(getWeekStart(today))
+  const todayWeekStart = getLocalWeekStartKey(today)
 
   const firstDay = new Date(Date.UTC(viewYear, viewMonth, 1))
   const startOffset = firstDay.getUTCDay()

@@ -3,6 +3,7 @@ import './CreatorDashboard.css'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from '../../lib/verifiedSession'
+import { getLocalWeekStartKey } from '../../lib/dates'
 import type { User } from '@supabase/supabase-js'
 import RecipeForm from '../recipes/RecipeForm'
 import OnboardingWizard from '../onboarding/OnboardingWizard'
@@ -376,12 +377,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
   const fetchHomeStats = async () => {
     // Get the start of the current week (Sunday)
-    const now = new Date()
-    const dayOfWeek = now.getDay()
-    const weekStart = new Date(now)
-    weekStart.setDate(now.getDate() - dayOfWeek)
-    weekStart.setHours(0, 0, 0, 0)
-    const weekStartStr = weekStart.toISOString().split('T')[0]
+    const weekStartStr = getLocalWeekStartKey()
 
     // Creators can see all weekly_menus in their tenant (weekly_menus_creator_select policy)
     const { data: allMenus } = await supabase
@@ -431,10 +427,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     try {
       let weekStr = weekStartDateOverride || targetWeekDate
       if (!weekStr) {
-        const weekStartDate = new Date()
-        const day = weekStartDate.getDay()
-        weekStartDate.setDate(weekStartDate.getDate() - day)
-        weekStr = weekStartDate.toISOString().split('T')[0]
+        weekStr = getLocalWeekStartKey()
       }
       const accessToken = await getVerifiedAccessToken()
       const response = await fetch(

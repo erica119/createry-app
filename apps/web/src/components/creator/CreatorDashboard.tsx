@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from '../../lib/verifiedSession'
 import { getLocalWeekStartKey } from '../../lib/dates'
 import { firstNameOf } from '../../lib/people'
+import { applyBrandColor } from '../../lib/brand'
 import type { User } from '@supabase/supabase-js'
 import RecipeForm from '../recipes/RecipeForm'
 import OnboardingWizard from '../onboarding/OnboardingWizard'
@@ -116,7 +117,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   // Branding edit state
   const [editBrandName, setEditBrandName] = useState('')
   const [editTagline, setEditTagline] = useState('')
-  const [editColor, setEditColor] = useState('#C9471F')
+  const [editColor, setEditColor] = useState('#B8401B')
   const [savingBranding, setSavingBranding] = useState(false)
   const [brandingSaved, setBrandingSaved] = useState(false)
   const [connectingStripe, setConnectingStripe] = useState(false)
@@ -219,21 +220,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
   useEffect(() => {
     if (!tenant) return
-    const color = tenant.primary_color || '#C9471F'
-    const hex = color.replace('#', '')
-    const r = parseInt(hex.substring(0,2), 16)
-    const g = parseInt(hex.substring(2,4), 16)
-    const b = parseInt(hex.substring(4,6), 16)
-    const dr = Math.max(0, Math.round(r * 0.8))
-    const dg = Math.max(0, Math.round(g * 0.8))
-    const db = Math.max(0, Math.round(b * 0.8))
-    const darkColor = '#' + [dr,dg,db].map(x => x.toString(16).padStart(2,'0')).join('')
-    const lightColor = `rgba(${r},${g},${b},0.15)`
-    const root = document.documentElement
-    root.style.setProperty('--brand-color', color)
-    root.style.setProperty('--color-primary', color)
-    root.style.setProperty('--color-primary-dark', darkColor)
-    root.style.setProperty('--color-primary-light', lightColor)
+    applyBrandColor(tenant.primary_color)
   }, [tenant])
 
   useEffect(() => {
@@ -302,7 +289,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
       setLogoUrl(data.logo_url || '')
       setEditBrandName(data.brand_name || '')
       setEditTagline(data.tagline || '')
-      setEditColor(data.primary_color || '#C9471F')
+      setEditColor(data.primary_color || '#B8401B')
     }
     setLoading(false)
   }
@@ -499,12 +486,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     setUploadingLogo(false)
   }
 
-  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#FAF3E8' }}><p>Loading...</p></div>
+  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#FBF8F3' }}><p>Loading...</p></div>
 
   if (showRecipeForm) {
     return (
       <div style={{ fontFamily: 'var(--font-sans)' }}>
-        <div style={{ padding: '1rem 2rem', borderBottom: '1px solid #DDCDBB', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: tenant?.primary_color || '#C9471F' }}>
+        <div style={{ padding: '1rem 2rem', borderBottom: '1px solid #E6E0D5', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: tenant?.primary_color || '#B8401B' }}>
           <span style={{ fontFamily: 'var(--font-display)', color: 'white', fontWeight: '600', fontSize: '1.1rem' }}><BrandMark tenant={tenant} onDark creator /></span>
           <button onClick={() => setShowRecipeForm(false)} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>← Back</button>
         </div>
@@ -529,12 +516,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
   const inputStyle = {
     width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem',
-    borderRadius: '10px', border: '2px solid #DDCDBB',
-    background: '#FAF3E8', color: '#1F3B30',
+    borderRadius: '10px', border: '2px solid #E6E0D5',
+    background: '#FBF8F3', color: '#14231C',
     fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box' as const,
   }
 
-  const color = tenant?.primary_color || '#C9471F'
+  const color = tenant?.primary_color || '#B8401B'
 
   const TAB_LABELS: Record<string, string> = {
     overview: 'Overview', recipes: 'Recipes', packs: 'Recipe Packs', shopping: 'Shopping',
@@ -544,8 +531,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
   // Subscription loading
   if (subLoading) return (
-    <div style={{ minHeight: '100vh', background: '#FAF3E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#52645A', fontFamily: 'var(--font-sans)' }}>Loading...</p>
+    <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: '#3F4D45', fontFamily: 'var(--font-sans)' }}>Loading...</p>
     </div>
   )
 
@@ -555,12 +542,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   const isCancelled = subscription?.status === 'cancelled' || subscription?.status === 'unpaid'
 
   if (needsPlan) return (
-    <div style={{ minHeight: '100vh', background: '#FAF3E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
+    <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '520px', width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🍽️</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', fontSize: '2rem', margin: '0 0 0.5rem' }}>Choose your plan</h1>
-          <p style={{ color: '#52645A', margin: 0 }}>Your first 30 days are free. You won't be charged until day 31, and you can cancel anytime.</p>
+          <h1 style={{ fontFamily: 'var(--font-display)', color: '#14231C', fontSize: '2rem', margin: '0 0 0.5rem' }}>Choose your plan</h1>
+          <p style={{ color: '#3F4D45', margin: 0 }}>Your first 30 days are free. You won't be charged until day 31, and you can cancel anytime.</p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -571,14 +558,14 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             <div
               key={plan}
               onClick={() => setSelectedPlan(plan)}
-              style={{ background: 'white', borderRadius: '16px', border: selectedPlan === plan ? `2px solid ${color}` : '1px solid #DDCDBB', padding: '1.5rem', cursor: 'pointer', position: 'relative', transition: 'border 0.15s' }}
+              style={{ background: 'white', borderRadius: '16px', border: selectedPlan === plan ? `2px solid ${color}` : '1px solid #E6E0D5', padding: '1.5rem', cursor: 'pointer', position: 'relative', transition: 'border 0.15s' }}
             >
               {savings && (
-                <span style={{ position: 'absolute', top: '-0.75rem', right: '1rem', background: '#16a34a', color: 'white', fontSize: '0.7rem', fontWeight: '700', padding: '0.2rem 0.6rem', borderRadius: '20px' }}>{savings}</span>
+                <span style={{ position: 'absolute', top: '-0.75rem', right: '1rem', background: '#15803D', color: 'white', fontSize: '0.7rem', fontWeight: '700', padding: '0.2rem 0.6rem', borderRadius: '20px' }}>{savings}</span>
               )}
-              <p style={{ margin: '0 0 0.25rem', fontWeight: '700', color: '#1F3B30', fontSize: '1rem' }}>{label}</p>
+              <p style={{ margin: '0 0 0.25rem', fontWeight: '700', color: '#14231C', fontSize: '1rem' }}>{label}</p>
               <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: color, fontWeight: '700', lineHeight: 1 }}>{price}</p>
-              <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#687A70' }}>{period}</p>
+              <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#5C6B62' }}>{period}</p>
               {selectedPlan === plan && (
                 <div style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', width: '18px', height: '18px', borderRadius: '50%', background: color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ color: 'white', fontSize: '0.65rem' }}>✓</span>
@@ -598,12 +585,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
         {subError && <p style={{ color: '#dc2626', fontSize: '0.875rem', textAlign: 'center', margin: '0.5rem 0' }}>{subError}</p>}
 
-        <p style={{ textAlign: 'center', fontSize: '0.8rem', color: '#687A70', margin: '0.5rem 0 0' }}>
+        <p style={{ textAlign: 'center', fontSize: '0.8rem', color: '#5C6B62', margin: '0.5rem 0 0' }}>
           Have a promo code? You'll enter it at checkout. No charge during your trial.
         </p>
 
         <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-          <button onClick={onSignOut} style={{ background: 'none', border: 'none', color: '#687A70', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}>Sign out</button>
+          <button onClick={onSignOut} style={{ background: 'none', border: 'none', color: '#5C6B62', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}>Sign out</button>
         </div>
       </div>
     </div>
@@ -611,17 +598,17 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
   // Past due — soft lock
   if (isPastDue) return (
-    <div style={{ minHeight: '100vh', background: '#FAF3E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
+    <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '480px', width: '100%', textAlign: 'center' }}>
         <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>⚠️</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.75rem' }}>Payment issue</h2>
-        <p style={{ color: '#52645A', marginBottom: '1.5rem' }}>There was a problem with your last payment. Please update your billing info to restore access.</p>
+        <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.75rem' }}>Payment issue</h2>
+        <p style={{ color: '#3F4D45', marginBottom: '1.5rem' }}>There was a problem with your last payment. Please update your billing info to restore access.</p>
         <a href="https://billing.stripe.com/p/login/aFa9AU7GkaUJbPr7VM1RC00" target="_blank" rel="noopener noreferrer"
           style={{ display: 'inline-block', background: color, color: 'white', padding: '0.75rem 2rem', borderRadius: '10px', fontWeight: '600', textDecoration: 'none', fontSize: '0.95rem' }}>
           Update Billing →
         </a>
         <div style={{ marginTop: '1rem' }}>
-          <button onClick={onSignOut} style={{ background: 'none', border: 'none', color: '#687A70', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}>Sign out</button>
+          <button onClick={onSignOut} style={{ background: 'none', border: 'none', color: '#5C6B62', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}>Sign out</button>
         </div>
       </div>
     </div>
@@ -629,16 +616,16 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
   // Cancelled — hard lock
   if (isCancelled) return (
-    <div style={{ minHeight: '100vh', background: '#FAF3E8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
+    <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '480px', width: '100%', textAlign: 'center' }}>
         <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🔒</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.75rem' }}>Subscription ended</h2>
-        <p style={{ color: '#52645A', marginBottom: '1.5rem' }}>Your Createry creator subscription has ended. Reactivate to access your dashboard.</p>
+        <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.75rem' }}>Subscription ended</h2>
+        <p style={{ color: '#3F4D45', marginBottom: '1.5rem' }}>Your Createry creator subscription has ended. Reactivate to access your dashboard.</p>
         <button onClick={() => setSubscription(null)} style={{ background: color, color: 'white', border: 'none', padding: '0.75rem 2rem', borderRadius: '10px', fontWeight: '600', cursor: 'pointer', fontSize: '0.95rem', fontFamily: 'var(--font-sans)' }}>
           Reactivate Plan →
         </button>
         <div style={{ marginTop: '1rem' }}>
-          <button onClick={onSignOut} style={{ background: 'none', border: 'none', color: '#687A70', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}>Sign out</button>
+          <button onClick={onSignOut} style={{ background: 'none', border: 'none', color: '#5C6B62', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}>Sign out</button>
         </div>
       </div>
     </div>
@@ -664,11 +651,11 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <button key={v} onClick={() => { setView(v); setMenuOpen(false) }} style={{
                 display: 'block', width: '100%', textAlign: 'left',
                 padding: '0.8rem 1.25rem',
-                background: view === v ? '#FAF3E8' : 'white',
-                color: view === v ? color : '#1F3B30',
+                background: view === v ? '#FBF8F3' : 'white',
+                color: view === v ? color : '#14231C',
                 fontWeight: view === v ? '700' : '400',
                 fontSize: '0.95rem', border: 'none',
-                borderBottom: i < arr.length - 1 ? '1px solid #F5E8D7' : 'none',
+                borderBottom: i < arr.length - 1 ? '1px solid #F2EEE7' : 'none',
                 cursor: 'pointer', fontFamily: 'var(--font-sans)',
               }}>{TAB_LABELS[v]}</button>
             ))}
@@ -718,11 +705,11 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             </section>
             {/* ── Creator's own meal plan status ── */}
             {!creatorMenuId ? (
-              <div style={{ background: '#F5E8D7', borderRadius: '16px', border: '1px solid #DDCDBB', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div style={{ background: '#F2EEE7', borderRadius: '16px', border: '1px solid #E6E0D5', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.4rem' }}>👩‍🍳</div>
-                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#1F3B30', fontSize: '1.3rem' }}>Let's plan your week</h2>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Generate a meal plan for your own family from your recipe library.</p>
+                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>Let's plan your week</h2>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Generate a meal plan for your own family from your recipe library.</p>
                 </div>
                 <button onClick={() => setView('mealplan')} style={{ background: color, color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'var(--font-sans)' }}>
                   Go to Meal Plan →
@@ -732,21 +719,21 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <div style={{ background: '#FFF9F0', borderRadius: '16px', border: `1.5px solid ${color}`, padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.4rem' }}>📋</div>
-                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#1F3B30', fontSize: '1.3rem' }}>Your menu is ready to review</h2>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Take a look at this week's meal plan and approve it when ready.</p>
+                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>Your menu is ready to review</h2>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Take a look at this week's meal plan and approve it when ready.</p>
                 </div>
                 <button onClick={() => setView('mealplan')} style={{ background: color, color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'var(--font-sans)' }}>
                   View Menu →
                 </button>
               </div>
             ) : !creatorShoppingStatus ? (
-              <div style={{ background: '#F0FDF4', borderRadius: '16px', border: '1.5px solid #16a34a', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div style={{ background: '#F0FDF4', borderRadius: '16px', border: '1.5px solid #15803D', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.4rem' }}>🛒</div>
-                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#1F3B30', fontSize: '1.3rem' }}>Time to build your shopping list</h2>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Your menu is approved — head to your meal plan to generate a list.</p>
+                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>Time to build your shopping list</h2>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Your menu is approved — head to your meal plan to generate a list.</p>
                 </div>
-                <button onClick={() => setView('mealplan')} style={{ background: '#16a34a', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'var(--font-sans)' }}>
+                <button onClick={() => setView('mealplan')} style={{ background: '#15803D', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'var(--font-sans)' }}>
                   Shopping List →
                 </button>
               </div>
@@ -754,8 +741,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <div style={{ background: '#F0FDF4', borderRadius: '16px', border: '1px solid #86efac', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <span style={{ fontSize: '1.75rem' }}>✅</span>
                 <div>
-                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#1F3B30', fontSize: '1.3rem' }}>You're all set this week!</h2>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Menu approved and shopping list ready. Enjoy your meals.</p>
+                  <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>You're all set this week!</h2>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Menu approved and shopping list ready. Enjoy your meals.</p>
                 </div>
               </div>
             )}
@@ -781,7 +768,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               else if (nextMeal === 'lunch') mealLabel = 'Lunchtime'
               return (
                 <div
-                  style={{ background: 'white', borderRadius: '16px', border: '1px solid #DDCDBB', overflow: 'hidden', cursor: 'pointer', boxShadow: '0 2px 12px rgba(44,24,16,0.10)', marginBottom: '1.5rem' }}
+                  style={{ background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5', overflow: 'hidden', cursor: 'pointer', boxShadow: '0 2px 12px rgba(44,24,16,0.10)', marginBottom: '1.5rem' }}
                   onClick={() => setSelectedRecipe(recipe)}
                 >
                   {recipe.image_url && (
@@ -796,16 +783,16 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                     <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem', alignItems: 'center' }}>
                       <span style={{ fontSize: '0.7rem', fontWeight: '700', padding: '0.2rem 0.75rem', borderRadius: '20px', background: color, color: 'white', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{mealLabel}</span>
                       {recipe.cuisine_tags && (
-                        <span style={{ fontSize: '0.75rem', color: '#687A70', fontWeight: '500' }}>{Array.isArray(recipe.cuisine_tags) ? recipe.cuisine_tags[0] : recipe.cuisine_tags}</span>
+                        <span style={{ fontSize: '0.75rem', color: '#5C6B62', fontWeight: '500' }}>{Array.isArray(recipe.cuisine_tags) ? recipe.cuisine_tags[0] : recipe.cuisine_tags}</span>
                       )}
                     </div>
-                    <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.5rem', color: '#1F3B30', fontSize: '1.3rem', lineHeight: 1.2 }}>{recipe.title}</h3>
+                    <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.5rem', color: '#14231C', fontSize: '1.3rem', lineHeight: 1.2 }}>{recipe.title}</h3>
                     <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                       {recipe.cook_time_minutes && (
-                        <span style={{ fontSize: '0.8rem', color: '#52645A' }}>🕐 {recipe.cook_time_minutes} min</span>
+                        <span style={{ fontSize: '0.8rem', color: '#3F4D45' }}>🕐 {recipe.cook_time_minutes} min</span>
                       )}
                       {recipe.servings && (
-                        <span style={{ fontSize: '0.8rem', color: '#52645A' }}>👥 {recipe.servings} servings</span>
+                        <span style={{ fontSize: '0.8rem', color: '#3F4D45' }}>👥 {recipe.servings} servings</span>
                       )}
                     </div>
                   </div>
@@ -816,7 +803,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             {/* This Week's Recipes */}
             {creatorMenuData?.days && (() => {
               const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-              const DAY_COLORS = ['#C9471F', '#2563eb', '#7C3AED', '#16a34a', '#d97706', '#db2777', '#0891b2']
+              const DAY_COLORS = ['#B8401B', '#2563eb', '#7C3AED', '#15803D', '#d97706', '#db2777', '#0891b2']
               const MEAL_LABELS: Record<string, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }
               const slots: { day: number; meal: string; recipeId: string }[] = []
               Object.entries(creatorMenuData.days as Record<string, any>).forEach(([dayKey, meals]: [string, any]) => {
@@ -828,22 +815,22 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               if (slots.length === 0) return null
               return (
                 <div style={{ marginBottom: '2rem' }}>
-                  <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.875rem', color: '#1F3B30', fontSize: '1.2rem' }}>This Week's Recipes</h3>
+                  <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.875rem', color: '#14231C', fontSize: '1.2rem' }}>This Week's Recipes</h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.875rem' }}>
                     {slots.map(({ day, meal, recipeId }) => {
                       const recipe = creatorMenuRecipes.find((r: any) => r.id === recipeId)
                       if (!recipe) return null
                       return (
-                        <div key={`${day}-${meal}`} style={{ background: 'white', borderRadius: '12px', border: '1px solid #DDCDBB', overflow: 'hidden', boxShadow: '0 1px 4px rgba(44,24,16,0.06)' }}>
+                        <div key={`${day}-${meal}`} style={{ background: 'white', borderRadius: '12px', border: '1px solid #E6E0D5', overflow: 'hidden', boxShadow: '0 1px 4px rgba(44,24,16,0.06)' }}>
                           {recipe.image_url && (
                             <img src={recipe.image_url} alt={recipe.title} style={{ width: '100%', height: '120px', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                           )}
                           <div style={{ padding: '0.75rem 0.875rem' }}>
                             <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.4rem', alignItems: 'center' }}>
                               <span style={{ fontSize: '0.65rem', fontWeight: '700', padding: '0.15rem 0.5rem', borderRadius: '20px', background: DAY_COLORS[day], color: 'white', letterSpacing: '0.04em' }}>{DAY_LABELS[day]}</span>
-                              <span style={{ fontSize: '0.65rem', color: '#687A70', fontWeight: '500' }}>{MEAL_LABELS[meal]}</span>
+                              <span style={{ fontSize: '0.65rem', color: '#5C6B62', fontWeight: '500' }}>{MEAL_LABELS[meal]}</span>
                             </div>
-                            <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: '600', color: '#1F3B30', lineHeight: 1.3 }}>{recipe.title}</p>
+                            <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: '600', color: '#14231C', lineHeight: 1.3 }}>{recipe.title}</p>
                           </div>
                         </div>
                       )
@@ -854,10 +841,10 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             })()}
 
             <div style={{ marginBottom: '2rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>
+              <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>
                 At a glance
               </h2>
-              <p style={{ color: '#52645A', margin: 0 }}>Your creator account today.</p>
+              <p style={{ color: '#3F4D45', margin: 0 }}>Your creator account today.</p>
             </div>
 
             {/* Stats */}
@@ -867,16 +854,16 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 { label: 'Active Users', value: homeActiveUsers, icon: '👥' },
                 { label: 'Menus This Week', value: homeMenusThisWeek, icon: '📅' },
               ].map(stat => (
-                <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #DDCDBB' }}>
+                <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
                   <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1F3B30', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
-                  <div style={{ color: '#687A70', fontSize: '0.85rem' }}>{stat.label}</div>
+                  <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
+                  <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                 </div>
               ))}
             </div>
             {/* Quick actions */}
-            <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #DDCDBB', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 1rem', fontSize: '1.1rem' }}>Quick actions</h3>
+            <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E6E0D5', marginBottom: '1.5rem' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1rem', fontSize: '1.1rem' }}>Quick actions</h3>
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button onClick={() => { setView('recipes'); setShowRecipeImport(true) }} style={{ background: color, color: 'white', border: 'none', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-sans)' }}>
                   ⬆ Import Recipes
@@ -884,17 +871,17 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 <button onClick={() => { setView('recipes'); setShowRecipeForm(true) }} style={{ background: 'white', color, border: `1.5px solid ${color}`, padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
                   + Add Recipe
                 </button>
-                <button onClick={() => setView('branding')} style={{ background: 'white', color: '#52645A', border: '1.5px solid #DDCDBB', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
+                <button onClick={() => setView('branding')} style={{ background: 'white', color: '#3F4D45', border: '1.5px solid #E6E0D5', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
                   🎨 Edit Branding
                 </button>
-                <button onClick={() => setView('sharing')} style={{ background: 'white', color: '#52645A', border: '1.5px solid #DDCDBB', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
+                <button onClick={() => setView('sharing')} style={{ background: 'white', color: '#3F4D45', border: '1.5px solid #E6E0D5', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
                   📣 Launch Hub
                 </button>
               </div>
               {subscription && (
-                <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #F5E8D7', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#687A70' }}>
-                    Plan: <strong style={{ color: '#1F3B30', textTransform: 'capitalize' }}>{subscription.plan}</strong> · Status: <strong style={{ color: subscription.status === 'active' || subscription.status === 'trialing' ? '#16a34a' : '#dc2626', textTransform: 'capitalize' }}>{subscription.status}</strong>
+                <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #F2EEE7', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#5C6B62' }}>
+                    Plan: <strong style={{ color: '#14231C', textTransform: 'capitalize' }}>{subscription.plan}</strong> · Status: <strong style={{ color: subscription.status === 'active' || subscription.status === 'trialing' ? '#15803D' : '#dc2626', textTransform: 'capitalize' }}>{subscription.status}</strong>
                   </p>
                   <a href="https://billing.stripe.com/p/login/aFa9AU7GkaUJbPr7VM1RC00" target="_blank" rel="noopener noreferrer"
                     style={{ fontSize: '0.8rem', color: color, fontWeight: '600', textDecoration: 'none' }}>
@@ -910,18 +897,18 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 { done: !!tenant?.brand_name, label: 'Set up your brand name' },
                 { done: recipes.length > 0, label: 'Add your first recipe' },
                 { done: recipes.length >= 10, label: 'Add at least 10 recipes' },
-                { done: !!tenant?.primary_color && tenant.primary_color !== '#C9471F', label: 'Customize your brand color' },
+                { done: !!tenant?.primary_color && tenant.primary_color !== '#B8401B', label: 'Customize your brand color' },
               ]
               const allDone = checks.every(c => c.done)
               return !allDone && (
-                <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #DDCDBB' }}>
-                  <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 1rem', fontSize: '1.1rem' }}>Getting started</h3>
+                <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E6E0D5' }}>
+                  <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1rem', fontSize: '1.1rem' }}>Getting started</h3>
                   {checks.map((item, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem 0', borderBottom: i < checks.length - 1 ? '1px solid #F5E8D7' : 'none' }}>
-                      <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: item.done ? '#16a34a' : 'white', border: `2px solid ${item.done ? '#16a34a' : '#DDCDBB'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem 0', borderBottom: i < checks.length - 1 ? '1px solid #F2EEE7' : 'none' }}>
+                      <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: item.done ? '#15803D' : 'white', border: `2px solid ${item.done ? '#15803D' : '#E6E0D5'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         {item.done && <span style={{ color: 'white', fontSize: '0.7rem', fontWeight: '700' }}>✓</span>}
                       </div>
-                      <span style={{ color: item.done ? '#687A70' : '#1F3B30', fontSize: '0.9rem', textDecoration: item.done ? 'line-through' : 'none' }}>{item.label}</span>
+                      <span style={{ color: item.done ? '#5C6B62' : '#14231C', fontSize: '0.9rem', textDecoration: item.done ? 'line-through' : 'none' }}>{item.label}</span>
                     </div>
                   ))}
                 </div>
@@ -936,8 +923,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
         {view === 'recipes' && (
           <>
             <div className="dashboard-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, color: '#1F3B30', fontSize: '1.5rem' }}>
-                Recipes <span style={{ color: '#687A70', fontSize: '1rem', fontFamily: 'var(--font-sans)', fontWeight: '400' }}>({recipes.length})</span>
+              <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, color: '#14231C', fontSize: '1.5rem' }}>
+                Recipes <span style={{ color: '#5C6B62', fontSize: '1rem', fontFamily: 'var(--font-sans)', fontWeight: '400' }}>({recipes.length})</span>
               </h2>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <button onClick={() => setShowRecipeImport(true)} style={{ background: 'white', color, border: `1.5px solid ${color}`, padding: '0.6rem 1.1rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>⬆ Import CSV</button>
@@ -945,7 +932,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               </div>
             </div>
             <input type="text" placeholder="🔍 Search recipes..." value={recipeSearch} onChange={e => setRecipeSearch(e.target.value)}
-              style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #DDCDBB', background: '#FAF3E8', color: '#1F3B30', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box', marginBottom: '1rem' }} />
+              style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box', marginBottom: '1rem' }} />
             <div className="creator-recipe-grid">
               {filteredRecipes.map(recipe => (
                 <RecipeCard
@@ -970,8 +957,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             {!familyId ? (
               <div>
                 <div style={{ marginBottom: '1.5rem' }}>
-                  <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>My Meal Plan</h2>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Set up your family profile to start generating meal plans.</p>
+                  <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>My Meal Plan</h2>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Set up your family profile to start generating meal plans.</p>
                 </div>
                 <OnboardingWizard
                   user={user}
@@ -1038,8 +1025,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <div>
-                <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Recipe Packs</h2>
-                <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Bundle recipes into packs your audience can purchase.</p>
+                <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Recipe Packs</h2>
+                <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Bundle recipes into packs your audience can purchase.</p>
               </div>
               <button onClick={() => setShowPackForm(!showPackForm)} style={{ background: color, color: 'white', border: 'none', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-sans)' }}>
                 {showPackForm ? '✕ Cancel' : '+ New Pack'}
@@ -1047,31 +1034,31 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             </div>
 
             {showPackForm && (
-              <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #DDCDBB', marginBottom: '1.5rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 1.25rem', fontSize: '1.1rem' }}>Create New Pack</h3>
+              <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E6E0D5', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1.25rem', fontSize: '1.1rem' }}>Create New Pack</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Pack name</label>
-                    <input type="text" value={newPackName} onChange={e => setNewPackName(e.target.value)} placeholder="e.g. Summer Grilling Collection" style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #DDCDBB', background: '#FAF3E8', color: '#1F3B30', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box' as const }} />
+                    <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Pack name</label>
+                    <input type="text" value={newPackName} onChange={e => setNewPackName(e.target.value)} placeholder="e.g. Summer Grilling Collection" style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box' as const }} />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Description</label>
-                    <input type="text" value={newPackDescription} onChange={e => setNewPackDescription(e.target.value)} placeholder="What's included in this pack?" style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #DDCDBB', background: '#FAF3E8', color: '#1F3B30', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box' as const }} />
+                    <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Description</label>
+                    <input type="text" value={newPackDescription} onChange={e => setNewPackDescription(e.target.value)} placeholder="What's included in this pack?" style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box' as const }} />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Price (USD)</label>
-                    <input type="number" value={newPackPrice} onChange={e => setNewPackPrice(e.target.value)} placeholder="9.99" min="0.99" step="0.01" style={{ width: '200px', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #DDCDBB', background: '#FAF3E8', color: '#1F3B30', fontFamily: 'var(--font-sans)', outline: 'none' }} />
+                    <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Price (USD)</label>
+                    <input type="number" value={newPackPrice} onChange={e => setNewPackPrice(e.target.value)} placeholder="9.99" min="0.99" step="0.01" style={{ width: '200px', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', outline: 'none' }} />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Upload premium recipes (CSV)</label>
-                    <p style={{ color: '#52645A', fontSize: '0.8rem', margin: '0 0 0.5rem', lineHeight: 1.5 }}>These recipes will be marked as premium and locked until users purchase this pack. Use the same CSV format as regular recipe imports.</p>
+                    <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.4rem', fontSize: '0.875rem' }}>Upload premium recipes (CSV)</label>
+                    <p style={{ color: '#3F4D45', fontSize: '0.8rem', margin: '0 0 0.5rem', lineHeight: 1.5 }}>These recipes will be marked as premium and locked until users purchase this pack. Use the same CSV format as regular recipe imports.</p>
                     <input
                       type="file"
                       accept=".csv"
                       onChange={e => setNewPackCsvFile(e.target.files?.[0] || null)}
-                      style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.875rem', borderRadius: '10px', border: '2px solid #DDCDBB', background: '#FAF3E8', color: '#1F3B30', fontFamily: 'var(--font-sans)', cursor: 'pointer', boxSizing: 'border-box' as const }}
+                      style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.875rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', cursor: 'pointer', boxSizing: 'border-box' as const }}
                     />
-                    {newPackCsvFile && <p style={{ color: '#16a34a', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>✓ {newPackCsvFile.name} selected</p>}
+                    {newPackCsvFile && <p style={{ color: '#15803D', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>✓ {newPackCsvFile.name} selected</p>}
                   </div>
                   {packSaveError && <p style={{ color: '#dc2626', fontSize: '0.85rem', margin: '0' }}>{packSaveError}</p>}
                   <button
@@ -1200,15 +1187,15 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
                 {packs.map(pack => (
-                  <div key={pack.id} style={{ background: 'white', borderRadius: '12px', padding: '1.5rem', border: '1px solid #DDCDBB', boxShadow: '0 1px 4px rgba(44,24,16,0.06)' }}>
+                  <div key={pack.id} style={{ background: 'white', borderRadius: '12px', padding: '1.5rem', border: '1px solid #E6E0D5', boxShadow: '0 1px 4px rgba(44,24,16,0.06)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                      <h3 style={{ margin: 0, fontSize: '1rem', color: '#1F3B30', fontWeight: '600' }}>{pack.name}</h3>
+                      <h3 style={{ margin: 0, fontSize: '1rem', color: '#14231C', fontWeight: '600' }}>{pack.name}</h3>
                       <span style={{ fontWeight: '700', color, fontSize: '1.1rem', flexShrink: 0, marginLeft: '0.5rem' }}>${(pack.price_cents / 100).toFixed(2)}</span>
                     </div>
-                    {pack.description && <p style={{ color: '#52645A', margin: '0 0 0.75rem', fontSize: '0.875rem', lineHeight: 1.5 }}>{pack.description}</p>}
+                    {pack.description && <p style={{ color: '#3F4D45', margin: '0 0 0.75rem', fontSize: '0.875rem', lineHeight: 1.5 }}>{pack.description}</p>}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#687A70' }}>👑 {pack.recipes?.[0]?.count || 0} premium recipes</span>
-                      <button onClick={async () => { if (confirm('Delete this pack?')) { await supabase.from('recipe_packs').delete().eq('id', pack.id); fetchPacks() } }} style={{ background: 'none', border: 'none', color: '#8A9A8F', cursor: 'pointer', fontSize: '0.85rem' }}>Delete</button>
+                      <span style={{ fontSize: '0.8rem', color: '#5C6B62' }}>👑 {pack.recipes?.[0]?.count || 0} premium recipes</span>
+                      <button onClick={async () => { if (confirm('Delete this pack?')) { await supabase.from('recipe_packs').delete().eq('id', pack.id); fetchPacks() } }} style={{ background: 'none', border: 'none', color: '#5C6B62', cursor: 'pointer', fontSize: '0.85rem' }}>Delete</button>
                     </div>
                   </div>
                 ))}
@@ -1229,10 +1216,10 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 onShoppingComplete={() => setCreatorShoppingStatus('complete')}
               />
             ) : (
-              <div style={{ textAlign: 'center', padding: '3rem 2rem', background: 'white', borderRadius: '16px', border: '1px solid #DDCDBB' }}>
+              <div style={{ textAlign: 'center', padding: '3rem 2rem', background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5' }}>
                 <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🛒</div>
-                <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.5rem' }}>No meal plan yet</h3>
-                <p style={{ color: '#52645A', margin: '0 0 1.5rem', fontSize: '0.9rem' }}>Generate a meal plan first to build your shopping list.</p>
+                <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem' }}>No meal plan yet</h3>
+                <p style={{ color: '#3F4D45', margin: '0 0 1.5rem', fontSize: '0.9rem' }}>Generate a meal plan first to build your shopping list.</p>
                 <button onClick={() => setView('mealplan')} style={{ background: color, color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: '10px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
                   Go to Meal Plan
                 </button>
@@ -1244,16 +1231,16 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
         {view === 'earnings' && (
           <>
             <div style={{ marginBottom: '1.5rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Earnings</h2>
-              <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Recipe pack sales and payouts recorded for your account.</p>
+              <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Earnings</h2>
+              <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Recipe pack sales and payouts recorded for your account.</p>
             </div>
             <div className="creator-revenue-note"><strong>Audience subscriptions</strong><p>Your 80% share of the $9 monthly audience subscription is part of the Createry offer. Subscription commissions are not yet shown in this dashboard, so the figures below cover recipe packs only.</p></div>
 
             {!tenant?.stripe_onboarded && (
               <div style={{ background: '#FFF8EC', border: '1px solid #F5A623', borderRadius: '16px', padding: '1.5rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
                 <div>
-                  <div style={{ fontWeight: '600', color: '#1F3B30', marginBottom: '0.25rem' }}>💳 Connect Stripe to receive payouts</div>
-                  <div style={{ color: '#52645A', fontSize: '0.85rem' }}>You need a connected Stripe account before users can purchase your recipe packs.</div>
+                  <div style={{ fontWeight: '600', color: '#14231C', marginBottom: '0.25rem' }}>💳 Connect Stripe to receive payouts</div>
+                  <div style={{ color: '#3F4D45', fontSize: '0.85rem' }}>You need a connected Stripe account before users can purchase your recipe packs.</div>
                 </div>
                 <button
                   onClick={async () => {
@@ -1301,27 +1288,27 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                     { label: 'Your Pack Share (80%)', value: `$${(earnings.reduce((s, e) => s + e.gross_cents, 0) * 0.8 / 100).toFixed(2)}`, icon: '🏦' },
                     { label: 'Total Units Sold', value: earnings.reduce((s, e) => s + e.units_sold, 0), icon: '🧾' },
                   ].map(stat => (
-                    <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #DDCDBB' }}>
+                    <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
                       <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
-                      <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1F3B30', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
-                      <div style={{ color: '#687A70', fontSize: '0.85rem' }}>{stat.label}</div>
+                      <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
+                      <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
                     </div>
                   ))}
                 </div>
 
-                <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #DDCDBB', overflow: 'hidden' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F5E8D7', borderBottom: '1px solid #DDCDBB' }}>
+                <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5', overflow: 'hidden' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F2EEE7', borderBottom: '1px solid #E6E0D5' }}>
                     {['Pack', 'Units Sold', 'Gross', 'Your 80%', 'Platform 20%'].map(h => (
-                      <div key={h} style={{ fontSize: '0.8rem', fontWeight: '700', color: '#52645A', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</div>
+                      <div key={h} style={{ fontSize: '0.8rem', fontWeight: '700', color: '#3F4D45', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</div>
                     ))}
                   </div>
                   {earnings.map((e, i) => (
-                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', padding: '1rem 1.25rem', borderBottom: i < earnings.length - 1 ? '1px solid #F5E8D7' : 'none', alignItems: 'center' }}>
-                      <div style={{ fontWeight: '600', color: '#1F3B30', fontSize: '0.95rem' }}>{e.pack_name}</div>
-                      <div style={{ color: '#1F3B30', fontSize: '0.95rem' }}>{e.units_sold}</div>
-                      <div style={{ color: '#1F3B30', fontSize: '0.95rem' }}>${(e.gross_cents / 100).toFixed(2)}</div>
-                      <div style={{ color: '#16a34a', fontWeight: '600', fontSize: '0.95rem' }}>${(e.gross_cents * 0.8 / 100).toFixed(2)}</div>
-                      <div style={{ color: '#687A70', fontSize: '0.95rem' }}>${(e.gross_cents * 0.2 / 100).toFixed(2)}</div>
+                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', padding: '1rem 1.25rem', borderBottom: i < earnings.length - 1 ? '1px solid #F2EEE7' : 'none', alignItems: 'center' }}>
+                      <div style={{ fontWeight: '600', color: '#14231C', fontSize: '0.95rem' }}>{e.pack_name}</div>
+                      <div style={{ color: '#14231C', fontSize: '0.95rem' }}>{e.units_sold}</div>
+                      <div style={{ color: '#14231C', fontSize: '0.95rem' }}>${(e.gross_cents / 100).toFixed(2)}</div>
+                      <div style={{ color: '#15803D', fontWeight: '600', fontSize: '0.95rem' }}>${(e.gross_cents * 0.8 / 100).toFixed(2)}</div>
+                      <div style={{ color: '#5C6B62', fontSize: '0.95rem' }}>${(e.gross_cents * 0.2 / 100).toFixed(2)}</div>
                     </div>
                   ))}
                 </div>
@@ -1330,29 +1317,29 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
             {/* Payout History */}
             <div style={{ marginTop: '2.5rem' }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 1rem', fontSize: '1.2rem' }}>Payout History</h3>
+              <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1rem', fontSize: '1.2rem' }}>Payout History</h3>
               {payouts.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '2rem', background: '#F5E8D7', borderRadius: '16px', border: '1px dashed #CAB7A4' }}>
+                <div style={{ textAlign: 'center', padding: '2rem', background: '#F2EEE7', borderRadius: '16px', border: '1px dashed #D3CBBE' }}>
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🏦</div>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>No payouts yet. Stripe pays your share directly to your connected account.</p>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>No payouts yet. Stripe pays your share directly to your connected account.</p>
                 </div>
               ) : (
-                <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #DDCDBB', overflow: 'hidden' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F5E8D7', borderBottom: '1px solid #DDCDBB' }}>
+                <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5', overflow: 'hidden' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F2EEE7', borderBottom: '1px solid #E6E0D5' }}>
                     {['Period', 'Amount (Your 80%)', 'Status', 'Date'].map(h => (
-                      <div key={h} style={{ fontSize: '0.8rem', fontWeight: '700', color: '#52645A', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</div>
+                      <div key={h} style={{ fontSize: '0.8rem', fontWeight: '700', color: '#3F4D45', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</div>
                     ))}
                   </div>
                   {payouts.map((p, i) => (
-                    <div key={p.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '1rem 1.25rem', borderBottom: i < payouts.length - 1 ? '1px solid #F5E8D7' : 'none', alignItems: 'center' }}>
-                      <div style={{ color: '#1F3B30', fontSize: '0.9rem' }}>{p.period_start} → {p.period_end}</div>
-                      <div style={{ color: '#16a34a', fontWeight: '600', fontSize: '0.9rem' }}>${(p.amount_cents / 100).toFixed(2)}</div>
+                    <div key={p.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '1rem 1.25rem', borderBottom: i < payouts.length - 1 ? '1px solid #F2EEE7' : 'none', alignItems: 'center' }}>
+                      <div style={{ color: '#14231C', fontSize: '0.9rem' }}>{p.period_start} → {p.period_end}</div>
+                      <div style={{ color: '#15803D', fontWeight: '600', fontSize: '0.9rem' }}>${(p.amount_cents / 100).toFixed(2)}</div>
                       <div>
-                        <span style={{ fontSize: '0.75rem', background: p.status === 'paid' ? '#F0FDF4' : '#FEF9C3', color: p.status === 'paid' ? '#16a34a' : '#854D0E', padding: '0.2rem 0.6rem', borderRadius: '20px', fontWeight: '600' }}>
+                        <span style={{ fontSize: '0.75rem', background: p.status === 'paid' ? '#F0FDF4' : '#FEF9C3', color: p.status === 'paid' ? '#15803D' : '#854D0E', padding: '0.2rem 0.6rem', borderRadius: '20px', fontWeight: '600' }}>
                           {p.status === 'paid' ? '✓ Paid' : p.status}
                         </span>
                       </div>
-                      <div style={{ color: '#687A70', fontSize: '0.85rem' }}>{new Date(p.created_at).toLocaleDateString()}</div>
+                      <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{new Date(p.created_at).toLocaleDateString()}</div>
                     </div>
                   ))}
                 </div>
@@ -1365,16 +1352,16 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
         {view === 'branding' && (
           <>
             <div style={{ marginBottom: '1.5rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Branding</h2>
-              <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>Customize how your app looks to your audience.</p>
+              <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Branding</h2>
+              <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Customize how your app looks to your audience.</p>
             </div>
 
-            <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', border: '1px solid #DDCDBB', maxWidth: '560px' }}>
+            <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', border: '1px solid #E6E0D5', maxWidth: '560px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.75rem', fontSize: '0.875rem' }}>Logo / profile image</label>
+                  <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.75rem', fontSize: '0.875rem' }}>Logo / profile image</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-                    <div style={{ width: '80px', height: '80px', borderRadius: '12px', border: '2px solid #DDCDBB', overflow: 'hidden', background: '#F5E8D7', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '80px', height: '80px', borderRadius: '12px', border: '2px solid #E6E0D5', overflow: 'hidden', background: '#F2EEE7', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {logoUrl
                         ? <img src={logoUrl} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         : <span style={{ fontSize: '2rem', fontWeight: 700, color }}>{editBrandName.charAt(0) || 'C'}</span>}
@@ -1387,44 +1374,44 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                       >
                         {uploadingLogo ? 'Uploading...' : logoUrl ? '🖼 Change logo' : '📷 Upload logo'}
                       </button>
-                      <p style={{ color: '#687A70', fontSize: '0.78rem', margin: '0.4rem 0 0' }}>JPG or PNG, max 2MB</p>
+                      <p style={{ color: '#5C6B62', fontSize: '0.78rem', margin: '0.4rem 0 0' }}>JPG or PNG, max 2MB</p>
                     </div>
                   </div>
                   <input ref={logoInputRef} type="file" accept="image/jpeg,image/png" onChange={handleLogoUpload} style={{ display: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Brand name</label>
+                  <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Brand name</label>
                   <input type="text" value={editBrandName} onChange={e => setEditBrandName(e.target.value)} style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Tagline</label>
+                  <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Tagline</label>
                   <input type="text" value={editTagline} onChange={e => setEditTagline(e.target.value)} placeholder="e.g. Meal plans made simple" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Brand color</label>
+                  <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Brand color</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <input type="color" value={editColor} onChange={e => setEditColor(e.target.value)} style={{ width: '48px', height: '48px', borderRadius: '10px', border: '2px solid #DDCDBB', cursor: 'pointer', padding: '2px' }} />
-                    <span style={{ color: '#1F3B30', fontWeight: '500', fontSize: '0.9rem' }}>{editColor}</span>
+                    <input type="color" value={editColor} onChange={e => setEditColor(e.target.value)} style={{ width: '48px', height: '48px', borderRadius: '10px', border: '2px solid #E6E0D5', cursor: 'pointer', padding: '2px' }} />
+                    <span style={{ color: '#14231C', fontWeight: '500', fontSize: '0.9rem' }}>{editColor}</span>
                   </div>
                   <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', borderRadius: '10px', background: editColor, color: 'white', fontWeight: '600', fontSize: '0.875rem', textAlign: 'center' }}>
                     Preview: Button color
                   </div>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontWeight: '600', color: '#1F3B30', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Your audience link</label>
-                  <div style={{ padding: '0.75rem 1rem', borderRadius: '10px', border: '2px solid #DDCDBB', background: '#F5E8D7', color: '#52645A', fontSize: '0.95rem' }}>
+                  <label style={{ display: 'block', fontWeight: '600', color: '#14231C', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Your audience link</label>
+                  <div style={{ padding: '0.75rem 1rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#F2EEE7', color: '#3F4D45', fontSize: '0.95rem' }}>
                     {`https://createry.app/?creator=${tenant?.subdomain || ''}`}
                   </div>
-                  <p style={{ color: '#687A70', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>Share this link to open your branded experience.</p>
+                  <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>Share this link to open your branded experience.</p>
                 </div>
 
                 <button onClick={saveBranding} disabled={savingBranding} style={{ background: color, color: 'white', border: 'none', padding: '0.875rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: savingBranding ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-sans)', opacity: savingBranding ? 0.7 : 1 }}>
                   {brandingSaved ? '✓ Saved!' : savingBranding ? 'Saving...' : 'Save branding'}
                 </button>
 
-                <div style={{ borderTop: '1px solid #DDCDBB', paddingTop: '1.25rem' }}>
-                  <h4 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.5rem', fontSize: '1rem' }}>Stripe Payouts</h4>
-                  <p style={{ color: '#52645A', fontSize: '0.85rem', margin: '0 0 1rem', lineHeight: 1.5 }}>
+                <div style={{ borderTop: '1px solid #E6E0D5', paddingTop: '1.25rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem', fontSize: '1rem' }}>Stripe Payouts</h4>
+                  <p style={{ color: '#3F4D45', fontSize: '0.85rem', margin: '0 0 1rem', lineHeight: 1.5 }}>
                     {tenant?.stripe_onboarded
                       ? "✅ Your Stripe account is connected. You'll receive payouts automatically."
                       : 'Connect your Stripe account to receive payouts when users purchase your recipe packs.'}
@@ -1489,7 +1476,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
           <ProfileSettings user={user} familyId={familyId} tenantId={tenantId} isCreator={true} />
         )}
         {view === 'settings' && !familyId && (
-          <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', border: '1px solid #DDCDBB', textAlign: 'center', color: '#52645A' }}>
+          <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', border: '1px solid #E6E0D5', textAlign: 'center', color: '#3F4D45' }}>
             <p>Set up your meal plan first to access profile settings.</p>
           </div>
         )}
@@ -1512,7 +1499,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
       <nav className="bottom-nav" style={{
         position: 'fixed', bottom: 0, left: 0, right: 0,
         background: 'white',
-        borderTop: '1px solid #DDCDBB',
+        borderTop: '1px solid #E6E0D5',
         display: 'flex',
         justifyContent: 'space-around',
         alignItems: 'center',
@@ -1542,7 +1529,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>{icon}</span>
             <span style={{
               fontSize: '0.65rem', fontWeight: view === v ? '700' : '500',
-              color: view === v ? color : '#687A70',
+              color: view === v ? color : '#5C6B62',
               fontFamily: 'var(--font-sans)',
               letterSpacing: '0.02em',
             }}>{label}</span>

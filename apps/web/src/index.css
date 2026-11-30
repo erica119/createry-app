@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
 
 /* ============================================
    DESIGN SYSTEM: Createry
@@ -6,34 +6,34 @@
 
 :root {
   /* Colors */
-  --color-bg:          #FAF3E8;
+  --color-bg:          #FBF8F3;
   --color-bg-card:     #FFFFFF;
-  --color-bg-warm:     #F5E8D7;
+  --color-bg-warm:     #F2EEE7;
   --color-bg-muted:    #F3E6D5;
-  --color-border:      #DDCDBB;
-  --color-border-dark: #CAB7A4;
+  --color-border:      #E6E0D5;
+  --color-border-dark: #D3CBBE;
 
-  --color-primary:     #C9471F;
-  --color-primary-dark:#A83A19;
+  --color-primary:     #B8401B;
+  --color-primary-dark:#94330F;
   --color-primary-light:#F0D4C0;
 
-  --color-text:        #1F3B30;
-  --color-text-muted:  #52645A;
-  --color-text-light:  #748176;
+  --color-text:        #14231C;
+  --color-text-muted:  #3F4D45;
+  --color-text-light:  #5C6B62;
 
   --color-success:     #5A7F5C;
   --color-success-bg:  #E8F2E8;
 
-  --color-nav:         #1F3B30;
+  --color-nav:         #14231C;
 
   /* Typography */
-  --font-display: 'Figtree', sans-serif;
-  --font-body:    'Figtree', -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', sans-serif;
+  --font-body:    'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
-  --cream: #FAF3E8;
-  --espresso: #1F3B30;
-  --text-light: #748176;
+  --cream: #FBF8F3;
+  --espresso: #14231C;
+  --text-light: #5C6B62;
 
   /* Spacing */
   --radius-sm:   6px;
@@ -64,6 +64,7 @@ body {
 /* Typography */
 h1, h2, h3, h4 {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
   color: var(--color-text);
   line-height: 1.2;
 }
@@ -620,17 +621,31 @@ a.btn-link {
 .creator-mark small { display: inline-block; margin-left: .55rem; font-size: .7rem; font-weight: 400; opacity: .7; }
 .creator-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: white; }
 :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.plan-replan-status { margin-top: 14px; padding: 16px 18px; background: #E8EFE9; border: 1px solid #B9CDBE; border-radius: 12px; color: #1F3B30; }
+.plan-replan-status { margin-top: 14px; padding: 16px 18px; background: #E8EFE9; border: 1px solid #B9CDBE; border-radius: 12px; color: #14231C; }
 .plan-replan-heading { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-.plan-replan-spinner { width: 18px; height: 18px; flex: none; border: 2px solid #B9CDBE; border-top-color: #C9471F; border-radius: 50%; animation: plan-replan-spin .8s linear infinite; }
-.plan-replan-status p { margin: 7px 0 0 28px; color: #52645A; font-size: .88rem; line-height: 1.45; }
-.plan-replan-error { margin: 12px 0 0; padding: 12px 14px; background: #FFF0E8; border: 1px solid #C9471F; border-radius: 10px; color: #8D321D; font-size: .88rem; }
+.plan-replan-spinner { width: 18px; height: 18px; flex: none; border: 2px solid #B9CDBE; border-top-color: #B8401B; border-radius: 50%; animation: plan-replan-spin .8s linear infinite; }
+.plan-replan-status p { margin: 7px 0 0 28px; color: #3F4D45; font-size: .88rem; line-height: 1.45; }
+.plan-replan-error { margin: 12px 0 0; padding: 12px 14px; background: #FFF0E8; border: 1px solid #B8401B; border-radius: 10px; color: #8D321D; font-size: .88rem; }
 @keyframes plan-replan-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .plan-replan-spinner { animation: none; } }
 
 @media (max-width: 600px) {
-  .shopping-item-row { flex-wrap: wrap; gap: .5rem; }
+  .shopping-item-row { gap: .35rem; padding: 0.6rem 0.6rem !important; }
   .shopping-item-details { overflow-wrap: anywhere; }
-  .shopping-item-controls { flex: 0 0 100%; min-width: 0; }
-  .shopping-item-controls .btn-secondary { padding: .6rem .75rem; font-size: .875rem; min-height: 44px; }
+  .shopping-item-controls { flex: 0 0 auto; flex-wrap: nowrap !important; gap: .25rem !important; }
+  .shopping-item-controls .btn-secondary { padding: .5rem .75rem; font-size: .875rem; min-height: 44px; }
+  .shopping-item-controls .btn-icon { border-color: transparent; background: transparent; }
 }
+
+/* Spinner for loading states */
+@keyframes createry-spin { to { transform: rotate(360deg); } }
+.spin { animation: createry-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* Icon-only and text-link buttons */
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 !important; }
+.btn-link { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; color: var(--color-primary); font: 600 0.9rem var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Weekly plan: compact actions, and the week title on its own line on phones */
+.plan-actions .btn-secondary { padding: 0.5rem 0.95rem; font-size: 0.9rem; min-height: 44px; }
+@media (max-width: 640px) { .plan-week-title { order: -1; flex-basis: 100%; font-size: 1.45rem !important; } }

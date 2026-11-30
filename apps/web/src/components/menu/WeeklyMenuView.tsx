@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { applyRecipeOverrides, getRecipeOverrides } from '../../lib/recipeOverrides'
 import WeekCalendarPicker from './WeekCalendarPicker'
+import { CalendarDays, ChevronLeft, ChevronRight, Lock, Plus, Trash2, UtensilsCrossed } from 'lucide-react'
 
 type Meal = 'breakfast' | 'lunch' | 'dinner'
 
@@ -78,6 +79,7 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
     return today
   })
   const [showFullWeek, setShowFullWeek] = useState(false)
+  const [showAllMeals, setShowAllMeals] = useState(false)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
 
   useEffect(() => {
@@ -286,12 +288,16 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
     return !unlockedPackIds.has(recipe.recipe_pack_id)
   }
 
-  if (loading) return <p style={{ color: '#52645A' }}>Loading menu...</p>
-  if (!menu) return <p style={{ color: '#52645A' }}>Menu not found.</p>
+  if (loading) return <p style={{ color: '#3F4D45' }}>Loading menu...</p>
+  if (!menu) return <p style={{ color: '#3F4D45' }}>Menu not found.</p>
 
   const isApproved = menu.status === 'approved'
   const weekDate = new Date(`${menu.week_start_date}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
   const visibleDays = showFullWeek ? [0, 1, 2, 3, 4, 5, 6] : [Math.min(selectedDay, 5), Math.min(selectedDay, 5) + 1]
+  // Only show the meals this household actually plans (most plan dinners only); the rest sit behind a toggle.
+  const plannedMeals = MEALS.filter(({ key }) => Object.values(menu.menu_data.days || {}).some(d => d?.[key]))
+  const visibleMeals = showAllMeals || plannedMeals.length === 0 ? MEALS : plannedMeals
+  const hiddenMealCount = MEALS.length - visibleMeals.length
 
   return (
     <div>
@@ -299,12 +305,12 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
       <div className="plan-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            {familyId && <button onClick={() => navigateWeek('prev')} disabled={navigating} aria-label="Previous week" className="btn-secondary">←</button>}
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: '#1F3B30', margin: 0 }}>Week of {weekDate}</h2>
-            {familyId && <button onClick={() => navigateWeek('next')} disabled={navigating} aria-label="Next week" className="btn-secondary">→</button>}
-            {familyId && <button onClick={() => setShowCalendar(true)} aria-label="Choose a week" className="btn-secondary">📅</button>}
+            {familyId && <button onClick={() => navigateWeek('prev')} disabled={navigating} aria-label="Previous week" className="btn-secondary btn-icon"><ChevronLeft size={20} aria-hidden="true" /></button>}
+            <h2 className="plan-week-title" style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: '#14231C', margin: 0 }}>Week of {weekDate}</h2>
+            {familyId && <button onClick={() => navigateWeek('next')} disabled={navigating} aria-label="Next week" className="btn-secondary btn-icon"><ChevronRight size={20} aria-hidden="true" /></button>}
+            {familyId && <button onClick={() => setShowCalendar(true)} aria-label="Choose a week" className="btn-secondary btn-icon"><CalendarDays size={20} aria-hidden="true" /></button>}
           </div>
-          <p style={{ color: '#52645A', margin: '0.45rem 0 0', fontSize: '0.9rem' }}>
+          <p style={{ color: '#3F4D45', margin: '0.45rem 0 0', fontSize: '0.9rem' }}>
             {isApproved ? 'Your plan is ready. You can still change any meal.' : 'Review and adjust your meals before shopping.'}
           </p>
         </div>
@@ -327,7 +333,7 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
           const count = MEALS.filter(({ key }) => menu.menu_data.days[String(day)]?.[key]).length
           const active = visibleDays.includes(day)
           return <button key={day} type="button" onClick={() => { setSelectedDay(day); setShowFullWeek(false) }} aria-pressed={active}
-            style={{ minWidth: 0, minHeight: '66px', padding: '0.5rem 0.2rem', borderRadius: '10px', border: `1.5px solid ${active ? 'var(--color-primary)' : '#DDCDBB'}`, background: active ? 'var(--color-primary)' : 'white', color: active ? 'white' : '#1F3B30', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
+            style={{ minWidth: 0, minHeight: '66px', padding: '0.5rem 0.2rem', borderRadius: '10px', border: `1.5px solid ${active ? 'var(--color-primary)' : '#E6E0D5'}`, background: active ? 'var(--color-primary)' : 'white', color: active ? 'white' : '#14231C', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
             <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700 }}>{FULL_DAY_NAMES[day].slice(0, 3)}</span>
             <span style={{ display: 'block', fontSize: '1.05rem', fontWeight: 700 }}>{date.getDate()}</span>
             <span style={{ display: 'block', fontSize: '0.65rem', opacity: 0.85 }}>{count ? `${count} meal${count === 1 ? '' : 's'}` : 'Open'}</span>
@@ -335,30 +341,28 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
         })}
       </div>
 
-      <p style={{ margin: '0 0 1rem', color: '#52645A', fontSize: '0.84rem' }}>Open a recipe, swap a meal, or leave a slot empty. Changes save to this week.</p>
+      <p style={{ margin: '0 0 1rem', color: '#3F4D45', fontSize: '0.84rem' }}>Open a recipe, swap a meal, or leave a slot empty. Changes save to this week.</p>
       {visibleDays.map(day => <section key={day} aria-label={`${FULL_DAY_NAMES[day]} meals`} style={{ marginBottom: '1.5rem' }}>
-        <div style={{ background: '#F5E8D7', border: '1px solid #DDCDBB', borderRadius: '16px', padding: '0.85rem 1rem', marginBottom: '0.75rem' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', fontSize: '1.3rem', margin: 0 }}>{FULL_DAY_NAMES[day]}</h3>
-        </div>
+        <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', fontSize: '1.3rem', margin: '0 0 0.6rem' }}>{FULL_DAY_NAMES[day]}</h3>
         <div style={{ display: 'grid', gap: '0.75rem' }}>
-        {MEALS.map(({ key, label }) => {
+        {visibleMeals.map(({ key, label }) => {
           const recipeId = menu.menu_data.days[String(day)]?.[key]
           const recipe = recipeId ? recipes[recipeId] : null
           const locked = recipe ? isLocked(recipe) : false
           const pack = recipe?.recipe_pack_id ? packs[recipe.recipe_pack_id] : null
-          return <div key={key} style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', background: 'white', border: '1px solid #DDCDBB', borderRadius: '14px', padding: '0.9rem', flexWrap: 'wrap' }}>
+          return <div key={key} style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', background: 'white', border: '1px solid #E6E0D5', borderRadius: '14px', padding: '0.9rem', flexWrap: 'wrap' }}>
             {recipe?.image_url ? <img src={recipe.image_url} alt="" style={{ width: '64px', height: '64px', borderRadius: '9px', objectFit: 'cover' }} />
-              : <span aria-hidden="true" style={{ width: '64px', height: '64px', borderRadius: '9px', background: '#F5E8D7', display: 'grid', placeItems: 'center', fontSize: '1.5rem' }}>{recipe ? '🍽️' : '＋'}</span>}
+              : <span aria-hidden="true" style={{ width: '64px', height: '64px', borderRadius: '9px', background: '#F2EEE7', display: 'grid', placeItems: 'center', color: '#5C6B62' }}>{recipe ? <UtensilsCrossed size={24} /> : <Plus size={24} />}</span>}
             <div style={{ flex: '1 1 160px', minWidth: 0 }}>
-              <span style={{ color: '#687A70', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{label}</span>
-              <h4 style={{ color: '#1F3B30', fontSize: '1rem', margin: '0.15rem 0' }}>{recipe?.title || (recipeId ? 'Recipe unavailable' : 'No meal planned')}</h4>
-              {recipe?.cook_time_minutes && <span style={{ color: '#687A70', fontSize: '0.78rem' }}>{recipe.cook_time_minutes} min cook time</span>}
+              <span style={{ color: '#5C6B62', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{label}</span>
+              <h4 style={{ color: '#14231C', fontSize: '1rem', margin: '0.15rem 0' }}>{recipe?.title || (recipeId ? 'Recipe unavailable' : 'No meal planned')}</h4>
+              {recipe?.cook_time_minutes && <span style={{ color: '#5C6B62', fontSize: '0.78rem' }}>{recipe.cook_time_minutes} min cook time</span>}
             </div>
-            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+            <div className="plan-actions" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
               {locked && pack ? <button onClick={() => handleUnlockClick(pack, recipe?.title || '')} className="btn-secondary">Unlock recipe</button> : <>
                 {recipe && onViewRecipe && <button onClick={() => onViewRecipe(recipe.id)} className="btn-secondary">View recipe</button>}
                 <button onClick={() => { setSlotError(null); setSwapDay({ day: String(day), meal: key }) }} disabled={savingSlot} className="btn-secondary">{recipeId ? 'Swap' : 'Add meal'}</button>
-                {recipeId && <button onClick={() => void saveSlot(String(day), key, null)} disabled={savingSlot} className="btn-secondary" aria-label={`Remove ${label} on ${FULL_DAY_NAMES[day]}`}>Remove</button>}
+                {recipeId && <button onClick={() => void saveSlot(String(day), key, null)} disabled={savingSlot} className="btn-secondary btn-icon" aria-label={`Remove ${label} on ${FULL_DAY_NAMES[day]}`} title="Remove"><Trash2 size={18} aria-hidden="true" /></button>}
               </>}
             </div>
           </div>
@@ -366,7 +370,13 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
         </div>
       </section>)}
 
-      <div style={{ borderTop: '1px solid #DDCDBB', paddingTop: '1rem', marginBottom: '1.5rem' }}>
+      {(hiddenMealCount > 0 || showAllMeals) && plannedMeals.length > 0 && plannedMeals.length < MEALS.length && (
+        <button type="button" className="btn-link" onClick={() => setShowAllMeals(value => !value)} style={{ marginBottom: '1rem' }}>
+          {showAllMeals ? 'Hide empty breakfast and lunch slots' : 'Add breakfast or lunch'}
+        </button>
+      )}
+
+      <div style={{ borderTop: '1px solid #E6E0D5', paddingTop: '1rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button type="button" onClick={() => setShowFullWeek(value => !value)} className="btn-secondary" aria-pressed={showFullWeek}>
             {showFullWeek ? 'Show two days' : 'See whole week'}
@@ -375,7 +385,7 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
         </div>
         {showFeedback && onRegenerate && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
           <input value={feedback} onChange={e => setFeedback(e.target.value)} disabled={regenerating} placeholder="What would you like to change?" aria-label="Replan feedback"
-            style={{ flex: '1 1 220px', padding: '0.7rem', border: '1px solid #DDCDBB', borderRadius: '8px' }} />
+            style={{ flex: '1 1 220px', padding: '0.7rem', border: '1px solid #E6E0D5', borderRadius: '8px' }} />
           <button onClick={() => onRegenerate(feedback, menu.week_start_date)} disabled={regenerating} className="btn-primary">{regenerating ? 'Replanning…' : 'Generate a new plan'}</button>
         </div>}
         {regenerating && <div role="status" aria-live="polite" className="plan-replan-status">
@@ -390,20 +400,20 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(44,24,16,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '1rem' }}>
           <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', maxWidth: '480px', width: '100%', maxHeight: '80vh', overflow: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', color: '#1F3B30' }}>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', color: '#14231C' }}>
                 {menu.menu_data.days[swapDay.day]?.[swapDay.meal] ? 'Swap' : 'Add'} {swapDay.meal} on {FULL_DAY_NAMES[parseInt(swapDay.day)]}
               </h3>
-              <button onClick={() => setSwapDay(null)} style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer', color: '#52645A' }}>✕</button>
+              <button onClick={() => setSwapDay(null)} style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer', color: '#3F4D45' }}>✕</button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {allRecipes.filter(r => r.is_active && !isLocked(r) && r.meal_type?.includes(swapDay?.meal || '')).map(recipe => (
                 <button
                   key={recipe.id}
                   onClick={() => handleSwap(recipe.id)}
-                  style={{ padding: '0.75rem 1rem', borderRadius: '10px', border: '1.5px solid #DDCDBB', background: 'white', textAlign: 'left', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
+                  style={{ padding: '0.75rem 1rem', borderRadius: '10px', border: '1.5px solid #E6E0D5', background: 'white', textAlign: 'left', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
                 >
-                  <p style={{ margin: '0 0 0.2rem', fontWeight: '600', color: '#1F3B30', fontSize: '0.9rem' }}>{recipe.title}</p>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#687A70' }}>
+                  <p style={{ margin: '0 0 0.2rem', fontWeight: '600', color: '#14231C', fontSize: '0.9rem' }}>{recipe.title}</p>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#5C6B62' }}>
                     {recipe.prep_time_minutes && `${recipe.prep_time_minutes}m prep · `}{recipe.complexity}
                   </p>
                 </button>
@@ -444,7 +454,7 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
             style={{ background: 'white', borderRadius: '20px', maxWidth: '420px', width: '100%', overflow: 'hidden', boxShadow: '0 20px 60px rgba(44,24,16,0.25)' }}
           >
             <div style={{ background: 'var(--color-primary)', padding: '1.5rem 2rem' }}>
-              <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔒</div>
+              <div style={{ marginBottom: '0.5rem', color: 'white' }}><Lock size={28} aria-hidden="true" /></div>
               <h2 style={{ fontFamily: 'var(--font-display)', color: 'white', margin: '0 0 0.25rem', fontSize: '1.35rem' }}>
                 {unlockModal.pack.name}
               </h2>
@@ -453,15 +463,15 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
               </p>
             </div>
             <div style={{ padding: '1.5rem 2rem' }}>
-              <div style={{ background: '#FAF3E8', borderRadius: '12px', padding: '1rem 1.25rem', marginBottom: '1.25rem' }}>
-                <p style={{ margin: '0 0 0.25rem', fontSize: '0.8rem', color: '#687A70', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Includes</p>
-                <p style={{ margin: 0, color: '#1F3B30', fontWeight: '500', fontSize: '0.95rem' }}>
+              <div style={{ background: '#FBF8F3', borderRadius: '12px', padding: '1rem 1.25rem', marginBottom: '1.25rem' }}>
+                <p style={{ margin: '0 0 0.25rem', fontSize: '0.8rem', color: '#5C6B62', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Includes</p>
+                <p style={{ margin: 0, color: '#14231C', fontWeight: '500', fontSize: '0.95rem' }}>
                   {unlockModal.recipeTitle} + more recipes in this pack
                 </p>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                <span style={{ color: '#52645A', fontSize: '0.9rem' }}>One-time purchase</span>
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: '#1F3B30', fontWeight: '700' }}>
+                <span style={{ color: '#3F4D45', fontSize: '0.9rem' }}>One-time purchase</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: '#14231C', fontWeight: '700' }}>
                   ${(unlockModal.pack.price_cents / 100).toFixed(2)}
                 </span>
               </div>
@@ -474,7 +484,7 @@ export default function WeeklyMenuView({ menuId, tenantId, userId, familyId, onA
               </button>
               <button
                 onClick={() => setUnlockModal(null)}
-                style={{ width: '100%', background: 'none', border: 'none', color: '#687A70', padding: '0.75rem', fontSize: '0.875rem', cursor: 'pointer', marginTop: '0.5rem' }}
+                style={{ width: '100%', background: 'none', border: 'none', color: '#5C6B62', padding: '0.75rem', fontSize: '0.875rem', cursor: 'pointer', marginTop: '0.5rem' }}
               >
                 Maybe later
               </button>

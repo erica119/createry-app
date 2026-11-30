@@ -105,8 +105,8 @@ export default function StepFamilySize({ user, tenantId, familyId, onNext }: Pro
           onChange={e => setFamilyName(e.target.value)}
           style={{
             width: '100%', padding: '0.75rem 1rem', fontSize: '1rem',
-            borderRadius: '10px', border: '2px solid #DDCDBB',
-            background: '#FAF3E8', color: '#1F3B30',
+            borderRadius: '10px', border: '2px solid #E6E0D5',
+            background: '#FBF8F3', color: '#14231C',
             fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box'
           }}
         />
@@ -118,32 +118,32 @@ export default function StepFamilySize({ user, tenantId, familyId, onNext }: Pro
       ].map(({ label, value, min, set }) => (
         <div key={label} style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '1rem 1.25rem', background: '#FAF3E8', borderRadius: '12px', marginBottom: '0.75rem'
+          padding: '1rem 1.25rem', background: '#FBF8F3', borderRadius: '12px', marginBottom: '0.75rem'
         }}>
-          <span style={{ fontWeight: '500', color: '#1F3B30', fontSize: '1rem' }}>{label}</span>
+          <span style={{ fontWeight: '500', color: '#14231C', fontSize: '1rem' }}>{label}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <button
               onClick={() => set(Math.max(min, value - 1))}
               disabled={value <= min}
               style={{
                 ...btnBase,
-                border: '2px solid #DDCDBB',
+                border: '2px solid #E6E0D5',
                 background: 'white',
-                color: '#1F3B30',
+                color: '#14231C',
                 opacity: value <= min ? 0.35 : 1,
                 cursor: value <= min ? 'not-allowed' : 'pointer',
               }}
             >−</button>
             <span style={{
-              fontSize: '1.6rem', fontWeight: '700', color: '#C9471F',
+              fontSize: '1.6rem', fontWeight: '700', color: '#B8401B',
               minWidth: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)'
             }}>{value}</span>
             <button
               onClick={() => set(value + 1)}
               style={{
                 ...btnBase,
-                border: '2px solid #C9471F',
-                background: '#C9471F',
+                border: '2px solid #B8401B',
+                background: '#B8401B',
                 color: 'white',
               }}
             >+</button>

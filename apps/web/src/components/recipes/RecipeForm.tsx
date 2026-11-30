@@ -112,13 +112,13 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
 
   const inputStyle = {
     width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem',
-    borderRadius: '10px', border: '2px solid #DDCDBB',
-    background: '#FAF3E8', color: '#1F3B30',
+    borderRadius: '10px', border: '2px solid #E6E0D5',
+    background: '#FBF8F3', color: '#14231C',
     fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box' as const,
   }
 
   const labelStyle = {
-    display: 'block', fontWeight: '600', color: '#1F3B30',
+    display: 'block', fontWeight: '600', color: '#14231C',
     marginBottom: '0.5rem', fontSize: '0.875rem',
   }
 
@@ -133,7 +133,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
             className={active ? 'chip-active' : 'chip-inactive'}
             style={{
               padding: '0.35rem 0.85rem', borderRadius: '20px',
-              border: `2px solid ${active ? '#C9471F' : '#DDCDBB'}`,
+              border: `2px solid ${active ? '#B8401B' : '#E6E0D5'}`,
               fontSize: '0.8rem', cursor: 'pointer', fontWeight: '500',
               transition: 'all 0.15s ease', fontFamily: 'var(--font-sans)',
               textTransform: 'capitalize' as const,
@@ -149,10 +149,10 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
   return (
     <div style={{ maxWidth: '680px', margin: '0 auto', padding: '2rem' }}>
       <div style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: '#1F3B30', margin: '0 0 0.25rem' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: '#14231C', margin: '0 0 0.25rem' }}>
           Add a Recipe
         </h2>
-        <p style={{ color: '#52645A', margin: 0, fontSize: '0.95rem' }}>
+        <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.95rem' }}>
           Fill in the details and we'll include it in your weekly meal plans.
         </p>
       </div>
@@ -174,7 +174,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
         {source === 'creator' && <div>
           <label htmlFor="recipe-video-url" style={labelStyle}>YouTube cooking video (optional)</label>
           <input id="recipe-video-url" type="url" value={videoUrl} onChange={e => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" style={inputStyle} />
-          <p style={{ color: '#687A70', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>Your audience can watch this video from the recipe detail.</p>
+          <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0.4rem 0 0' }}>Your audience can watch this video from the recipe detail.</p>
         </div>}
 
         {/* Time + Servings */}
@@ -206,7 +206,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
                   className={active ? 'chip-active' : 'chip-inactive'}
                   style={{
                     flex: 1, padding: '0.6rem', borderRadius: '10px',
-                    border: `2px solid ${active ? '#C9471F' : '#DDCDBB'}`,
+                    border: `2px solid ${active ? '#B8401B' : '#E6E0D5'}`,
                     fontSize: '0.875rem', cursor: 'pointer', fontWeight: '500',
                     transition: 'all 0.15s ease', fontFamily: 'var(--font-sans)',
                     textTransform: 'capitalize' as const,
@@ -243,8 +243,8 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
           <div
             onClick={() => imageInputRef.current?.click()}
             style={{
-              border: '2px dashed #DDCDBB', borderRadius: '12px', padding: '1.5rem',
-              textAlign: 'center', cursor: 'pointer', background: '#FAF3E8',
+              border: '2px dashed #E6E0D5', borderRadius: '12px', padding: '1.5rem',
+              textAlign: 'center', cursor: 'pointer', background: '#FBF8F3',
               transition: 'all 0.2s ease',
             }}
           >
@@ -253,7 +253,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
             ) : (
               <>
                 <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📷</div>
-                <p style={{ margin: 0, color: '#687A70', fontSize: '0.875rem' }}>Click to upload a photo</p>
+                <p style={{ margin: 0, color: '#5C6B62', fontSize: '0.875rem' }}>Click to upload a photo</p>
               </>
             )}
             <input ref={imageInputRef} type="file" accept="image/*" onChange={handleImageChange} style={{ display: 'none' }} />
@@ -263,7 +263,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
         {/* Ingredients */}
         <div>
           <label style={labelStyle}>Ingredients *</label>
-          <p style={{ color: '#687A70', fontSize: '0.8rem', margin: '0 0 0.5rem' }}>One purchasable ingredient per line with an amount. Put alternatives and optional garnishes in the instructions.</p>
+          <p style={{ color: '#5C6B62', fontSize: '0.8rem', margin: '0 0 0.5rem' }}>One purchasable ingredient per line with an amount. Put alternatives and optional garnishes in the instructions.</p>
           <textarea
             value={ingredients}
             onChange={e => setIngredients(e.target.value)}

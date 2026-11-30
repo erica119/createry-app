@@ -8,6 +8,7 @@ import { getVerifiedAccessToken, handleMenuAuthError } from './lib/verifiedSessi
 import { applyRecipeOverrides, getRecipeOverrides } from './lib/recipeOverrides'
 import { resolveTenant, clearCreatorSession } from './lib/tenant'
 import { getLocalWeekStartKey, addDaysToKey } from './lib/dates'
+import { firstNameOf } from './lib/people'
 import type { TenantConfig } from './lib/tenant'
 import type { User } from '@supabase/supabase-js'
 import OnboardingWizard from './components/onboarding/OnboardingWizard'
@@ -102,7 +103,7 @@ export default function App() {
   }, [tenant])
 
   useEffect(() => {
-    resolveTenant().then(t => { console.log('tenant resolved:', t); setTenant(t); setTenantLoading(false) })
+    resolveTenant().then(t => { setTenant(t); setTenantLoading(false) })
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
       setAccessToken(session?.access_token ?? null)
@@ -648,7 +649,7 @@ export default function App() {
       <WorkspaceFrame
         tenant={activeTenant}
         role="Household"
-        greeting={activeTenant?.brand_name || 'Createry'}
+        greeting={firstNameOf(user)}
         groups={[{ label: 'YOUR KITCHEN', items: [
           { id: 'dashboard', label: 'Overview' },
           { id: 'recipes', label: 'My Recipes' },
@@ -965,7 +966,7 @@ export default function App() {
               <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔒</div>
               <h2 style={{ fontFamily: 'var(--font-display)', color: 'white', margin: '0 0 0.25rem', fontSize: '1.35rem' }}>{unlockModal.pack.name}</h2>
               <p style={{ color: 'rgba(255,255,255,0.75)', margin: 0, fontSize: '0.875rem' }}>Unlock this recipe pack to access all premium recipes</p>
-              <p style={{ color: 'rgba(255,255,255,0.6)', margin: '0.5rem 0 0', fontSize: '0.75rem', fontStyle: 'italic' }}>Recipes provided by Creator. Createry AI may include these recipes in your generated meal plans based on your preferences.</p>
+              <p style={{ color: 'rgba(255,255,255,0.6)', margin: '0.5rem 0 0', fontSize: '0.75rem', fontStyle: 'italic' }}>Recipes by {tenant?.brand_name || 'your creator'}. Createry AI may include these recipes in your generated meal plans based on your preferences.</p>
             </div>
             <div style={{ padding: '1.5rem 2rem' }}>
               <div style={{ background: '#FAF3E8', borderRadius: '12px', padding: '1rem 1.25rem', marginBottom: '1.25rem' }}>

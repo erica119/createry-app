@@ -16,6 +16,34 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+
+// Creator plan: $99 a month or $999 a year, after a 30-day free trial.
+// Set STRIPE_CREATOR_PRICE_MONTHLY / STRIPE_CREATOR_PRICE_ANNUAL to use saved Stripe prices;
+// without them Checkout builds the price inline at these amounts.
+const CREATOR_TRIAL_DAYS = 30
+const CREATOR_PLANS = {
+  monthly: { amount: 9900, interval: 'month' as const, env: 'STRIPE_CREATOR_PRICE_MONTHLY' },
+  annual: { amount: 99900, interval: 'year' as const, env: 'STRIPE_CREATOR_PRICE_ANNUAL' },
+}
+const LEGACY_MONTHLY_PRICE = 'price_1TNdqeJzNLT19Phao9z7oH4u'
+const LEGACY_ANNUAL_PRICE = 'price_1TNdwNJzNLT19PhaZF15La1v'
+
+function creatorLineItem(plan: 'monthly' | 'annual') {
+  const cfg = CREATOR_PLANS[plan]
+  const savedPrice = Deno.env.get(cfg.env)
+  if (savedPrice) return { price: savedPrice, quantity: 1 }
+  const product = Deno.env.get('STRIPE_CREATOR_PRODUCT_ID')
+  return {
+    quantity: 1,
+    price_data: {
+      currency: 'usd',
+      unit_amount: cfg.amount,
+      recurring: { interval: cfg.interval },
+      ...(product ? { product } : { product_data: { name: plan === 'annual' ? 'Createry creator plan (annual)' : 'Createry creator plan (monthly)' } }),
+    },
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   try {
@@ -27,21 +55,23 @@ Deno.serve(async (req) => {
     if (authError || !user) return new Response(JSON.stringify({ error: 'Invalid session' }), {
       status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
-    const { price_id, tenant_id } = await req.json()
-    const allowedPrices = ['price_1TNdqeJzNLT19Phao9z7oH4u', 'price_1TNdwNJzNLT19PhaZF15La1v']
-    if (!tenant_id || !allowedPrices.includes(price_id)) throw new Error('Invalid subscription request')
+    const body = await req.json()
+    const tenant_id = body.tenant_id
+    // Accept the plan name; map legacy price IDs from older app builds to a plan.
+    const plan = body.plan === 'annual' || body.price_id === LEGACY_ANNUAL_PRICE ? 'annual'
+      : body.plan === 'monthly' || body.price_id === LEGACY_MONTHLY_PRICE ? 'monthly'
+      : null
+    if (!tenant_id || !plan) throw new Error('Invalid subscription request')
     const { data: tenant } = await supabase.from('tenants').select('id').eq('id', tenant_id).eq('owner_id', user.id).maybeSingle()
     if (!tenant) throw new Error('Creator account not found')
     const creator_id = user.id
 
-    const plan = price_id === 'price_1TNdqeJzNLT19Phao9z7oH4u' ? 'monthly' : 'annual'
-
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       payment_method_types: ['card'],
-      line_items: [{ price: price_id, quantity: 1 }],
+      line_items: [creatorLineItem(plan)],
       subscription_data: {
-        trial_period_days: 7,
+        trial_period_days: CREATOR_TRIAL_DAYS,
         metadata: { creator_id, tenant_id },
       },
       metadata: { creator_id, tenant_id, plan },

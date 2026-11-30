@@ -1536,7 +1536,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
         )}
         {view === 'settings' && !familyId && (
           <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', border: '1px solid #E6E0D5', textAlign: 'center', color: '#3F4D45' }}>
-            <p>Set up your meal plan first to access profile settings.</p>
+            <p style={{ margin: '0 0 1rem' }}>Set up your own meal plan to edit household preferences.</p>
+            <a href="https://billing.stripe.com/p/login/aFa9AU7GkaUJbPr7VM1RC00" target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ display: 'inline-flex', textDecoration: 'none' }}>Manage plan and billing</a>
           </div>
         )}
 

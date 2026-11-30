@@ -5,7 +5,21 @@ import { supabase } from '../../lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from '../../lib/verifiedSession'
 import { getLocalWeekStartKey } from '../../lib/dates'
 import { firstNameOf } from '../../lib/people'
-import { applyBrandColor } from '../../lib/brand'
+import { applyBrandColor, readableBrandColor } from '../../lib/brand'
+import { CalendarDays, ChefHat, Home, Megaphone, Palette, Plus, ShoppingCart, Upload, User as UserIcon } from 'lucide-react'
+
+interface CreatorStats {
+  paying_subscribers: number
+  new_paying_this_week: number
+  in_trial: number
+  trials_ending_soon: number
+  estimated_monthly_earnings_cents: number
+  households_total: number
+  households_planned_this_week: number
+  households_sent_cart_this_week: number
+}
+
+const formatUsd = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 import type { User } from '@supabase/supabase-js'
 import RecipeForm from '../recipes/RecipeForm'
 import OnboardingWizard from '../onboarding/OnboardingWizard'
@@ -147,6 +161,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   const [heroPaused, setHeroPaused] = useState(false)
   const [creatorMenuRecipes, setCreatorMenuRecipes] = useState<any[]>([])
   const [homeActiveUsers, setHomeActiveUsers] = useState(0)
+  const [creatorStats, setCreatorStats] = useState<CreatorStats | null>(null)
+  const [creatorStatsError, setCreatorStatsError] = useState(false)
   const [homeMenusThisWeek, setHomeMenusThisWeek] = useState(0)
   const [subscription, setSubscription] = useState<any>(null)
   const [subLoading, setSubLoading] = useState(true)
@@ -213,6 +229,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     fetchHomeStats()
     fetchCreatorFavorites()
     fetchSubscription()
+    fetchCreatorStats()
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) { fetchEarnings(); fetchPayouts() }
     })
@@ -358,6 +375,24 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false })
     if (data) setPacks(data)
+  }
+
+  const fetchCreatorStats = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session?.access_token) return
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/creator-stats`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}`, 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
+        body: JSON.stringify({ tenant_id: tenantId, week_start: getLocalWeekStartKey() }),
+      })
+      if (!res.ok) throw new Error(`creator-stats ${res.status}`)
+      setCreatorStats(await res.json())
+      setCreatorStatsError(false)
+    } catch (err) {
+      console.error('Could not load creator stats:', err)
+      setCreatorStatsError(true)
+    }
   }
 
   const fetchHomeStats = async () => {
@@ -703,11 +738,34 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 {[0, 1].map(index => <button key={index} className={heroSlide === index ? 'active' : ''} onClick={() => setHeroSlide(index)} aria-label={`Show banner ${index + 1}: ${index === 0 ? 'Recipes' : 'Instacart'}`} aria-current={heroSlide === index ? 'true' : undefined} />)}
               </div>
             </section>
+            {/* ── Business at a glance ── */}
+            <section aria-label="Your business this month" className="studio-kpis">
+              <div className="studio-kpi studio-kpi-hero">
+                <span>Estimated earnings this month</span>
+                <strong>{creatorStats ? formatUsd(creatorStats.estimated_monthly_earnings_cents) : '—'}</strong>
+                <small>Your 80% of active subscriptions, before Stripe fees</small>
+              </div>
+              <div className="studio-kpi">
+                <span>Paying subscribers</span>
+                <strong>{creatorStats ? creatorStats.paying_subscribers : '—'}</strong>
+                <small>{creatorStats ? `${creatorStats.new_paying_this_week} new this week` : creatorStatsError ? 'Could not load right now' : 'Loading…'}</small>
+              </div>
+              <div className="studio-kpi">
+                <span>In free trial</span>
+                <strong>{creatorStats ? creatorStats.in_trial : '—'}</strong>
+                <small>{creatorStats ? `${creatorStats.trials_ending_soon} convert in the next 3 days` : ' '}</small>
+              </div>
+              <div className="studio-kpi">
+                <span>Households cooking this week</span>
+                <strong>{creatorStats ? creatorStats.households_planned_this_week : homeMenusThisWeek}</strong>
+                <small>{creatorStats ? `${creatorStats.households_sent_cart_this_week} sent a cart to Instacart` : `${homeActiveUsers} households so far`}</small>
+              </div>
+            </section>
             {/* ── Creator's own meal plan status ── */}
             {!creatorMenuId ? (
               <div style={{ background: '#F2EEE7', borderRadius: '16px', border: '1px solid #E6E0D5', padding: '1.75rem 2rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.4rem' }}>👩‍🍳</div>
+                  <div style={{ marginBottom: '0.4rem', color: color }}><ChefHat size={28} aria-hidden="true" /></div>
                   <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', color: '#14231C', fontSize: '1.3rem' }}>Let's plan your week</h2>
                   <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Generate a meal plan for your own family from your recipe library.</p>
                 </div>
@@ -840,42 +898,21 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               )
             })()}
 
-            <div style={{ marginBottom: '2rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>
-                At a glance
-              </h2>
-              <p style={{ color: '#3F4D45', margin: 0 }}>Your creator account today.</p>
-            </div>
-
-            {/* Stats */}
-            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
-              {[
-                { label: 'Recipes', value: recipes.length, icon: '📖' },
-                { label: 'Active Users', value: homeActiveUsers, icon: '👥' },
-                { label: 'Menus This Week', value: homeMenusThisWeek, icon: '📅' },
-              ].map(stat => (
-                <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
-                  <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{stat.icon}</div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#14231C', fontFamily: 'var(--font-display)' }}>{stat.value}</div>
-                  <div style={{ color: '#5C6B62', fontSize: '0.85rem' }}>{stat.label}</div>
-                </div>
-              ))}
-            </div>
             {/* Quick actions */}
             <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E6E0D5', marginBottom: '1.5rem' }}>
               <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1rem', fontSize: '1.1rem' }}>Quick actions</h3>
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button onClick={() => { setView('recipes'); setShowRecipeImport(true) }} style={{ background: color, color: 'white', border: 'none', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-sans)' }}>
-                  ⬆ Import Recipes
+                  <Upload size={16} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '0.35rem' }} />Import recipes
                 </button>
                 <button onClick={() => { setView('recipes'); setShowRecipeForm(true) }} style={{ background: 'white', color, border: `1.5px solid ${color}`, padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
-                  + Add Recipe
+                  <Plus size={16} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '0.35rem' }} />Add a recipe
                 </button>
                 <button onClick={() => setView('branding')} style={{ background: 'white', color: '#3F4D45', border: '1.5px solid #E6E0D5', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
-                  🎨 Edit Branding
+                  <Palette size={16} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '0.35rem' }} />Edit branding
                 </button>
                 <button onClick={() => setView('sharing')} style={{ background: 'white', color: '#3F4D45', border: '1.5px solid #E6E0D5', padding: '0.65rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}>
-                  📣 Launch Hub
+                  <Megaphone size={16} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '0.35rem' }} />Launch hub
                 </button>
               </div>
               {subscription && (
@@ -1356,6 +1393,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Customize how your app looks to your audience.</p>
             </div>
 
+            <div className="branding-layout">
             <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', border: '1px solid #E6E0D5', maxWidth: '560px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div>
@@ -1372,7 +1410,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                         disabled={uploadingLogo}
                         style={{ background: 'none', border: `1.5px solid ${color}`, color, padding: '0.45rem 1rem', borderRadius: '8px', fontSize: '0.85rem', cursor: uploadingLogo ? 'not-allowed' : 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)', opacity: uploadingLogo ? 0.6 : 1 }}
                       >
-                        {uploadingLogo ? 'Uploading...' : logoUrl ? '🖼 Change logo' : '📷 Upload logo'}
+                        {uploadingLogo ? 'Uploading...' : logoUrl ? '🖼 Change logo' : 'Upload logo'}
                       </button>
                       <p style={{ color: '#5C6B62', fontSize: '0.78rem', margin: '0.4rem 0 0' }}>JPG or PNG, max 2MB</p>
                     </div>
@@ -1392,9 +1430,6 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                     <input type="color" value={editColor} onChange={e => setEditColor(e.target.value)} style={{ width: '48px', height: '48px', borderRadius: '10px', border: '2px solid #E6E0D5', cursor: 'pointer', padding: '2px' }} />
                     <span style={{ color: '#14231C', fontWeight: '500', fontSize: '0.9rem' }}>{editColor}</span>
-                  </div>
-                  <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', borderRadius: '10px', background: editColor, color: 'white', fontWeight: '600', fontSize: '0.875rem', textAlign: 'center' }}>
-                    Preview: Button color
                   </div>
                 </div>
                 <div>
@@ -1455,6 +1490,29 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 </div>
               </div>
             </div>
+              <aside className="branding-preview" aria-label="Preview of your app">
+                <p className="branding-preview-label">What your audience sees</p>
+                <div className="branding-phone">
+                  <div className="branding-phone-screen">
+                    <div className="branding-phone-head" style={{ background: readableBrandColor(editColor) }}>
+                      {logoUrl ? <img src={logoUrl} alt="" /> : <span className="branding-phone-initial">{(editBrandName || 'Y').trim().charAt(0).toUpperCase()}</span>}
+                      <strong>{editBrandName || 'Your brand'}</strong>
+                    </div>
+                    <div className="branding-phone-body">
+                      <h4>This week</h4>
+                      <p>{editTagline || 'Your tagline appears here.'}</p>
+                      {recipes.slice(0, 3).map(r => (
+                        <div key={r.id} className="branding-phone-row">
+                          {r.image_url ? <img src={r.image_url} alt="" /> : <span />}
+                          <div>{r.title}</div>
+                        </div>
+                      ))}
+                      <div className="branding-phone-cta" style={{ background: readableBrandColor(editColor) }}>Send the week to Instacart</div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
           </>
         )}
         {/* ANALYTICS */}
@@ -1509,12 +1567,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
         boxShadow: '0 -2px 12px rgba(44,24,16,0.08)',
       }}>
         {[
-          { v: 'overview' as const, label: 'Home', icon: '🏠' },
-          { v: 'mealplan' as const, label: 'Menu', icon: '📅' },
-          { v: 'shopping' as const, label: 'Shop', icon: '🛒' },
-          { v: 'sharing' as const, label: 'Launch', icon: '📣' },
-          { v: 'settings' as const, label: 'Profile', icon: '👤' },
-        ].map(({ v, label, icon }) => (
+          { v: 'overview' as const, label: 'Home', icon: Home },
+          { v: 'mealplan' as const, label: 'Menu', icon: CalendarDays },
+          { v: 'shopping' as const, label: 'Shop', icon: ShoppingCart },
+          { v: 'sharing' as const, label: 'Launch', icon: Megaphone },
+          { v: 'settings' as const, label: 'Profile', icon: UserIcon },
+        ].map(({ v, label, icon: NavIcon }) => (
           <button
             key={v}
             onClick={() => setView(v)}
@@ -1526,7 +1584,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               minWidth: '60px',
             }}
           >
-            <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>{icon}</span>
+            <NavIcon size={22} aria-hidden="true" color={view === v ? color : '#5C6B62'} />
             <span style={{
               fontSize: '0.65rem', fontWeight: view === v ? '700' : '500',
               color: view === v ? color : '#5C6B62',

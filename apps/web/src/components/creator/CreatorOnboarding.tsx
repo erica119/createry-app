@@ -51,7 +51,7 @@ export default function CreatorOnboarding({ user }: Props) {
 
     try {
       const { data: existing } = await supabase
-        .from('tenants')
+        .rpc('tenant_branding')
         .select('id')
         .eq('subdomain', subdomain)
         .maybeSingle()

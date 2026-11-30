@@ -23,6 +23,7 @@ interface CreatorStats {
 const formatUsd = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 import type { User } from '@supabase/supabase-js'
 import RecipeForm from '../recipes/RecipeForm'
+import { readStarterRecipes, removeStarterRecipe, type StarterRecipe } from '../../lib/signupIntent'
 import OnboardingWizard from '../onboarding/OnboardingWizard'
 import WeeklyMenuView from '../menu/WeeklyMenuView'
 import ShoppingList from '../shopping/ShoppingList'
@@ -123,6 +124,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   const [payouts, setPayouts] = useState<any[]>([])
   const [packThisMonth, setPackThisMonth] = useState({ gross_cents: 0, units: 0 })
   const [showRecipeForm, setShowRecipeForm] = useState(false)
+  const [starterRecipes, setStarterRecipes] = useState<StarterRecipe[]>(() => readStarterRecipes(tenantId))
+  const [starterDraft, setStarterDraft] = useState<StarterRecipe | null>(null)
   const [showRecipeImport, setShowRecipeImport] = useState(false)
   const [creatorFavorites, setCreatorFavorites] = useState<Set<string>>(new Set())
   const [selectedRecipe, setSelectedRecipe] = useState<any | null>(null)
@@ -534,9 +537,21 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
       <div style={{ fontFamily: 'var(--font-sans)' }}>
         <div style={{ padding: '1rem 2rem', borderBottom: '1px solid #E6E0D5', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: tenant?.primary_color || '#B8401B' }}>
           <span style={{ fontFamily: 'var(--font-display)', color: 'white', fontWeight: '600', fontSize: '1.1rem' }}><BrandMark tenant={tenant} onDark creator /></span>
-          <button onClick={() => setShowRecipeForm(false)} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>← Back</button>
+          <button onClick={() => { setShowRecipeForm(false); setStarterDraft(null) }} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>← Back</button>
         </div>
-        <RecipeForm user={user} tenantId={tenantId} source="creator" onSaved={() => { setShowRecipeForm(false); fetchRecipes() }} onCancel={() => setShowRecipeForm(false)} />
+        <RecipeForm
+          user={user}
+          tenantId={tenantId}
+          source="creator"
+          initial={starterDraft ? { title: starterDraft.title, sourceUrl: starterDraft.url } : undefined}
+          onSaved={() => {
+            if (starterDraft) setStarterRecipes(removeStarterRecipe(tenantId, starterDraft.url))
+            setStarterDraft(null)
+            setShowRecipeForm(false)
+            fetchRecipes()
+          }}
+          onCancel={() => { setShowRecipeForm(false); setStarterDraft(null) }}
+        />
       </div>
     )
   }
@@ -974,6 +989,26 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 <button onClick={() => setShowRecipeForm(true)} style={{ background: color, color: 'white', border: 'none', padding: '0.6rem 1.25rem', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-sans)' }}>+ Add Recipe</button>
               </div>
             </div>
+            {starterRecipes.length > 0 && (
+              <section className="starter-recipes" aria-label="Recipes from your preview">
+                <div>
+                  <h3>Recipes from your preview</h3>
+                  <p>You shared these links on createry.app. Add each one with its ingredients and steps so it can show up in meal plans.</p>
+                </div>
+                <ul>
+                  {starterRecipes.map(r => (
+                    <li key={r.url}>
+                      <div>
+                        <strong>{r.title}</strong>
+                        <a href={r.url} target="_blank" rel="noopener noreferrer">{(() => { try { return new URL(r.url).hostname.replace(/^www\./, '') } catch { return r.url } })()}</a>
+                      </div>
+                      <button type="button" style={{ background: color }} onClick={() => { setStarterDraft(r); setShowRecipeForm(true) }}>Add recipe</button>
+                      <button type="button" className="link-button" onClick={() => setStarterRecipes(removeStarterRecipe(tenantId, r.url))}>Dismiss</button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <input type="text" placeholder="Search recipes..." value={recipeSearch} onChange={e => setRecipeSearch(e.target.value)}
               style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.95rem', borderRadius: '10px', border: '2px solid #E6E0D5', background: '#FBF8F3', color: '#14231C', fontFamily: 'var(--font-sans)', outline: 'none', boxSizing: 'border-box', marginBottom: '1rem' }} />
             <div className="creator-recipe-grid">

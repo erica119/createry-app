@@ -12,14 +12,15 @@ interface Props {
   source?: 'creator' | 'user'
   onSaved: () => void
   onCancel: () => void
+  initial?: { title?: string; sourceUrl?: string }
 }
 
 const CUISINES = ['italian', 'mexican', 'asian', 'american', 'mediterranean', 'indian', 'thai', 'greek', 'french', 'japanese', 'southern', 'middle_eastern']
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert']
 const DIETARY_TAGS = ['vegetarian', 'vegan', 'gluten-free', 'dairy-free', 'keto', 'paleo', 'nut-free']
 
-export default function RecipeForm({ user, tenantId, source = 'user', onSaved, onCancel }: Props) {
-  const [title, setTitle] = useState('')
+export default function RecipeForm({ user, tenantId, source = 'user', onSaved, onCancel, initial }: Props) {
+  const [title, setTitle] = useState(initial?.title || '')
   const [description, setDescription] = useState('')
   const [videoUrl, setVideoUrl] = useState('')
   const [ingredients, setIngredients] = useState('')
@@ -96,6 +97,7 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
         is_active: true,
         source,
         image_url: imageUrl || null,
+        ...(initial?.sourceUrl ? { source_url: initial.sourceUrl } : {}),
         ...(source === 'creator' ? { video_url: normalizedVideoUrl } : {}),
       })
       if (error) throw error
@@ -156,6 +158,11 @@ export default function RecipeForm({ user, tenantId, source = 'user', onSaved, o
         <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.95rem' }}>
           Fill in the details and we'll include it in your weekly meal plans.
         </p>
+        {initial?.sourceUrl && (
+          <p style={{ color: '#3F4D45', margin: '0.6rem 0 0', fontSize: '0.875rem' }}>
+            From your link: <a href={initial.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#B8401B', fontWeight: 600 }}>open the original</a> to copy the ingredients and steps.
+          </p>
+        )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>

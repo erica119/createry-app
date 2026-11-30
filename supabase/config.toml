@@ -430,3 +430,6 @@ verify_jwt = true
 
 [functions.process-weekly-payouts]
 verify_jwt = true
+
+[functions.creator-stats]
+verify_jwt = true

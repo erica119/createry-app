@@ -7,6 +7,7 @@ import { supabase } from './lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from './lib/verifiedSession'
 import { applyRecipeOverrides, getRecipeOverrides } from './lib/recipeOverrides'
 import { resolveTenant, clearCreatorSession } from './lib/tenant'
+import { getLocalWeekStartKey, addDaysToKey } from './lib/dates'
 import type { TenantConfig } from './lib/tenant'
 import type { User } from '@supabase/supabase-js'
 import OnboardingWizard from './components/onboarding/OnboardingWizard'
@@ -26,12 +27,10 @@ import SubscriptionPlanSelector from './components/shared/SubscriptionPlanSelect
 
 const FALLBACK_TENANT_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 
-// Sunday-anchored week start (matches how weekly_menus.week_start_date is stored),
-// formatted as YYYY-MM-DD.
+// Sunday-anchored week start in the user's local calendar (matches how
+// weekly_menus.week_start_date is stored), formatted as YYYY-MM-DD.
 function getWeekStartString(from: Date = new Date()): string {
-  const d = new Date(from)
-  d.setDate(d.getDate() - d.getDay())
-  return d.toISOString().split('T')[0]
+  return getLocalWeekStartKey(from)
 }
 
 export default function App() {
@@ -370,9 +369,7 @@ export default function App() {
       } catch { setInstacartLive(false) }
 
       // Current week is handled — see whether next week has already been planned ahead.
-      const nextWeekDate = new Date(currentWeekStart)
-      nextWeekDate.setDate(nextWeekDate.getDate() + 7)
-      const nextWeekStr = nextWeekDate.toISOString().split('T')[0]
+      const nextWeekStr = addDaysToKey(currentWeekStart, 7)
       setNextWeekStart(nextWeekStr)
       const { data: nextWeekData } = await supabase
         .from('weekly_menus')

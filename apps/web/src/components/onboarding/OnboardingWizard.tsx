@@ -1,12 +1,8 @@
-import BrandMark from '../shared/BrandMark'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import type { User } from '@supabase/supabase-js'
-import StepFamilySize from './StepFamilySize'
-import StepDietaryConstraints from './StepDietaryConstraints'
-import StepWeeklySchedule from './StepWeeklySchedule'
-import StepGrocerySchedule from './StepGrocerySchedule'
-import StepMealPreferences from './StepMealPreferences'
+import StepHousehold from './StepHousehold'
+import StepYourWeek from './StepYourWeek'
 import SubscriptionPlanSelector from '../shared/SubscriptionPlanSelector'
 
 interface Props {
@@ -15,181 +11,121 @@ interface Props {
   onComplete: () => void
   brandName?: string
   brandColor?: string
+  /** Creators set up their own meal plan here; they don't buy a household plan. */
+  skipPlan?: boolean
 }
 
-const STEPS = ['Family Size', 'Dietary Restrictions', 'Weekly Schedule', 'Grocery Schedule', 'Meal Preferences', 'AI Disclosure', 'Choose Your Plan']
+const AI_POINTS = [
+  'Your household details are used to pick from this recipe library. They are not sent to outside AI services.',
+  'AI builds your weekly plan from those recipes. You can swap or change any meal.',
+  'Plans are not medical or nutritional advice.',
+]
 
-export default function OnboardingWizard({ user, tenantId, onComplete }: Props) {
+export default function OnboardingWizard({ user, tenantId, onComplete, brandName, skipPlan = false }: Props) {
+  const steps = ['Your household', 'Your week', skipPlan ? 'Finish' : 'Start your free week']
   const [currentStep, setCurrentStep] = useState(0)
   const [familyId, setFamilyId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [aiConsented, setAiConsented] = useState(false)
-  const [aiConsentError, setAiConsentError] = useState(false)
+  const [consentSaved, setConsentSaved] = useState(false)
+  const [savingConsent, setSavingConsent] = useState(false)
+  const [consentError, setConsentError] = useState<string | null>(null)
 
   useEffect(() => {
-    const fetchFamily = async () => {
-      const { data } = await supabase
-        .from('family_profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .maybeSingle()
-      if (data?.id) setFamilyId(data.id)
-      setLoading(false)
-    }
-    fetchFamily()
+    supabase.from('family_profiles').select('id').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data?.id) setFamilyId(data.id); setLoading(false) })
   }, [user.id])
 
-  const handleAiConsent = async () => {
-    if (!aiConsented) {
-      setAiConsentError(true)
-      return
+  // Records AI consent on the family and on the user's profile. Updates the
+  // existing profile (keeping a creator's role) or creates one for a new household.
+  const saveConsent = async () => {
+    setSavingConsent(true)
+    setConsentError(null)
+    const now = new Date().toISOString()
+    try {
+      if (familyId) {
+        await supabase.from('family_profiles').update({ ai_consent_acknowledged_at: now }).eq('id', familyId)
+      }
+      const { data: existing } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).maybeSingle()
+      if (existing) {
+        const patch: Record<string, string> = { ai_consent_acknowledged_at: now }
+        if (existing.role !== 'creator') patch.tenant_id = tenantId
+        const { error } = await supabase.from('user_profiles').update(patch).eq('user_id', user.id)
+        if (error) throw error
+      } else {
+        const { error } = await supabase.from('user_profiles').insert({ user_id: user.id, tenant_id: tenantId, role: 'user', ai_consent_acknowledged_at: now })
+        if (error) throw error
+      }
+      setConsentSaved(true)
+      if (skipPlan) onComplete()
+    } catch (err: any) {
+      setConsentError(err.message || 'Could not save that. Please try again.')
+    } finally {
+      setSavingConsent(false)
     }
-    if (familyId) {
-      await supabase.from('family_profiles').update({
-        ai_consent_acknowledged_at: new Date().toISOString(),
-      }).eq('id', familyId)
-    }
-    const { error: upsertError } = await supabase.from('user_profiles').insert({
-      user_id: user.id,
-      tenant_id: tenantId,
-      role: 'user',
-      ai_consent_acknowledged_at: new Date().toISOString(),
-    })
-    if (upsertError) console.error('user_profiles insert error:', upsertError)
-    setCurrentStep(6)
-  }
-
-  const handleNext = (newFamilyId?: string) => {
-    if (newFamilyId && typeof newFamilyId === 'string') setFamilyId(newFamilyId)
-    if (currentStep < STEPS.length - 1) {
-      setCurrentStep(currentStep + 1)
-    } else {
-      onComplete()
-    }
-  }
-
-  const handleBack = () => {
-    if (currentStep > 0) setCurrentStep(currentStep - 1)
   }
 
   if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><div className="spinner" /></div>
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-      <div style={{ width: '100%', maxWidth: '560px' }}>
+    <div className="ob-shell">
+      <div className="ob-frame">
+        <header className="ob-head">
+          <p className="ob-eyebrow">{brandName ? `Welcome to ${brandName}` : 'Welcome'}</p>
+          <h1>Let's plan your first week</h1>
+          <ol className="ob-progress" aria-label="Setup progress">
+            {steps.map((s, i) => (
+              <li key={s} className={i < currentStep ? 'is-done' : i === currentStep ? 'is-current' : ''} aria-current={i === currentStep ? 'step' : undefined}>
+                <span>{i + 1}</span>{s}
+              </li>
+            ))}
+          </ol>
+        </header>
 
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}><BrandMark /></div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: 'var(--espresso)', margin: '0 0 0.25rem' }}>
-            Let's set up your kitchen
-          </h1>
-          <p style={{ color: 'var(--text-light)', margin: 0, fontSize: '0.95rem' }}>
-            Step {currentStep + 1} of {STEPS.length} — {STEPS[currentStep]}
-          </p>
-        </div>
-
-        <div style={{ background: 'var(--color-border)', borderRadius: '4px', height: '6px', marginBottom: '2rem', overflow: 'hidden' }}>
-          <div style={{
-            background: 'var(--color-primary)',
-            height: '6px',
-            width: `${((currentStep + 1) / STEPS.length) * 100}%`,
-            transition: 'width 0.4s ease',
-            borderRadius: '4px'
-          }} />
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '2rem' }}>
-          {STEPS.map((_, i) => (
-            <div key={i} style={{
-              width: i === currentStep ? '24px' : '8px',
-              height: '8px',
-              borderRadius: '4px',
-              background: i <= currentStep ? 'var(--color-primary)' : 'var(--color-border)',
-              transition: 'all 0.3s ease'
-            }} />
-          ))}
-        </div>
-
-        <div className="card onboarding-card" style={{ padding: '2rem' }}>
+        <div className="card onboarding-card ob-card">
           {currentStep === 0 && (
-            <StepFamilySize user={user} tenantId={tenantId} familyId={familyId} onNext={(id: string) => handleNext(id)} />
+            <StepHousehold userId={user.id} tenantId={tenantId} familyId={familyId}
+              onNext={id => { setFamilyId(id); setCurrentStep(1) }} />
           )}
+
           {currentStep === 1 && familyId && (
-            <StepDietaryConstraints familyId={familyId} tenantId={tenantId} onNext={() => handleNext()} onBack={handleBack} />
+            <StepYourWeek familyId={familyId} tenantId={tenantId}
+              onNext={() => setCurrentStep(2)} onBack={() => setCurrentStep(0)} />
           )}
-          {currentStep === 2 && familyId && (
-            <StepWeeklySchedule familyId={familyId} tenantId={tenantId} onNext={() => handleNext()} onBack={handleBack} />
-          )}
-          {currentStep === 3 && familyId && (
-            <StepGrocerySchedule familyId={familyId} tenantId={tenantId} onNext={() => handleNext()} onBack={handleBack} />
-          )}
-          {currentStep === 4 && familyId && (
-            <StepMealPreferences familyId={familyId} tenantId={tenantId} onNext={() => handleNext()} onBack={handleBack} />
-          )}
-          {currentStep === 6 && (
-            <div>
-              <div style={{ fontSize: '2.5rem', textAlign: 'center', marginBottom: '1rem' }}>🥗</div>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--espresso)', textAlign: 'center', margin: '0 0 0.5rem', fontSize: '1.4rem' }}>
-                Choose your plan
-              </h2>
-              <p style={{ color: 'var(--text-light)', textAlign: 'center', margin: '0 0 1.5rem', fontSize: '0.9rem', lineHeight: 1.6 }}>
-                Start with a free 7-day trial. Cancel anytime.
-              </p>
-              <SubscriptionPlanSelector
-                userId={user.id}
-                tenantId={tenantId}
-                tenantName=""
-                onSuccess={onComplete}
-              />
-            </div>
-          )}
-          {currentStep === 5 && (
-            <div>
-              <div style={{ fontSize: '2.5rem', textAlign: 'center', marginBottom: '1rem' }}>&#10022;</div>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--espresso)', textAlign: 'center', margin: '0 0 0.5rem', fontSize: '1.4rem' }}>How your meal plans are made</h2>
-              <p style={{ color: 'var(--text-light)', textAlign: 'center', margin: '0 0 1.5rem', fontSize: '0.9rem', lineHeight: 1.6 }}>Before we generate your first plan, here is what you should know.</p>
-              <div style={{ background: '#FBF8F3', borderRadius: '12px', padding: '1.25rem 1.5rem', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {[
-                  "Your family dietary needs and preferences are used to filter and select from the recipe library",
-                  "An AI system builds a personalized weekly plan from that filtered set",
-                  "Your personal information stays within Createry systems and is not sent to external AI services",
-                  "You can regenerate, swap, or modify any meal at any time",
-                  "AI-generated plans are not medical or nutritional advice",
-                ].map((point, i) => (
-                  <div key={i} style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start', fontSize: '0.875rem', color: '#14231C', lineHeight: 1.5 }}>
-                    <span style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '1px' }}>&#10003;</span>
-                    <span>{point}</span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', marginBottom: aiConsentError ? '0.5rem' : '1.5rem' }}>
-                <input
-                  type="checkbox"
-                  id="ai-consent"
-                  checked={aiConsented}
-                  onChange={e => { setAiConsented(e.target.checked); setAiConsentError(false) }}
-                  style={{ marginTop: '2px', flexShrink: 0, width: '16px', height: '16px', cursor: 'pointer', accentColor: 'var(--color-primary)' }}
-                />
-                <label htmlFor="ai-consent" style={{ fontSize: '0.82rem', color: '#14231C', lineHeight: 1.5, cursor: 'pointer' }}>
-                  I understand that Createry uses AI to generate my weekly meal plans based on my household preferences, and that this is not a substitute for professional dietary or medical advice.
-                </label>
-              </div>
-              {aiConsentError && (
-                <p style={{ color: '#dc2626', fontSize: '0.82rem', margin: '0 0 1rem' }}>Please check the box above to continue.</p>
+
+          {currentStep === 2 && (
+            <div className="ob-step">
+              <h2>{skipPlan ? 'One last thing' : 'Your first week is ready to plan'}</h2>
+              <p className="ob-muted">Here's how your meal plans are made.</p>
+              <ul className="ob-points">
+                {AI_POINTS.map(p => <li key={p}>{p}</li>)}
+              </ul>
+
+              <label className="ob-consent">
+                <input type="checkbox" checked={aiConsented} disabled={consentSaved}
+                  onChange={e => { setAiConsented(e.target.checked); setConsentError(null) }} />
+                <span>I understand that my weekly meal plans are generated with AI from my household preferences, and that they are not a substitute for professional dietary or medical advice.</span>
+              </label>
+              {consentError && <p className="ob-error" role="alert">{consentError}</p>}
+
+              {!consentSaved && (
+                <button type="button" className="btn-primary ob-next" disabled={!aiConsented || savingConsent} onClick={saveConsent}>
+                  {savingConsent ? 'Saving…' : skipPlan ? 'Finish setup' : 'Continue'}
+                </button>
               )}
-              <button
-                onClick={handleAiConsent}
-                style={{ width: '100%', background: 'var(--color-primary)', color: 'white', border: 'none', padding: '0.875rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
-              >
-                Got it - show me my first plan
-              </button>
-              <button onClick={handleBack} style={{ width: '100%', background: 'none', border: 'none', color: 'var(--text-light)', padding: '0.75rem', fontSize: '0.875rem', cursor: 'pointer', marginTop: '0.25rem' }}>
-                Back
-              </button>
+
+              {consentSaved && !skipPlan && (
+                <div className="ob-plan">
+                  <h3>Start with 7 days free</h3>
+                  <p className="ob-muted ob-small">You won't be charged until your free week ends. Cancel anytime.</p>
+                  <SubscriptionPlanSelector userId={user.id} tenantId={tenantId} tenantName={brandName || ''} onSuccess={onComplete} />
+                </div>
+              )}
+
+              {!consentSaved && <button type="button" className="ob-back" onClick={() => setCurrentStep(1)}>Back</button>}
             </div>
           )}
         </div>
-
       </div>
     </div>
   )

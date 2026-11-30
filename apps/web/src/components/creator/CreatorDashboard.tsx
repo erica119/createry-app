@@ -1007,6 +1007,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                   user={user}
                   tenantId={tenantId}
                   onComplete={() => fetchFamilyProfile()}
+                  skipPlan
                 />
               </div>
             ) : (

@@ -16,7 +16,8 @@ interface Props {
 }
 
 const AI_POINTS = [
-  'Your household details are used to pick from this recipe library. They are not sent to outside AI services.',
+  'Your household details are used to pick from this recipe library.',
+  'To build the plan, we send our AI provider (Anthropic) your household size, dietary restrictions and allergies. Never names, ages, contact details or notes.',
   'AI builds your weekly plan from those recipes. You can swap or change any meal.',
   'Plans are not medical or nutritional advice.',
 ]

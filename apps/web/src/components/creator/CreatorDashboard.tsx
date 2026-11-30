@@ -4,21 +4,12 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from '../../lib/verifiedSession'
 import { getLocalWeekStartKey } from '../../lib/dates'
+import { fetchCreatorStats as loadCreatorStats, type CreatorStats } from '../../lib/creatorStats'
 import { firstNameOf } from '../../lib/people'
 import { applyBrandColor, readableBrandColor } from '../../lib/brand'
 import { AlertTriangle, CalendarDays, CheckCircle2, ChefHat, ClipboardList, Home, Lock, Megaphone, Menu, Palette, Plus, ShoppingCart, Upload, User as UserIcon, UtensilsCrossed } from 'lucide-react'
 import { audienceUrl, audienceUrlLabel } from '../../lib/tenant'
 
-interface CreatorStats {
-  paying_subscribers: number
-  new_paying_this_week: number
-  in_trial: number
-  trials_ending_soon: number
-  estimated_monthly_earnings_cents: number
-  households_total: number
-  households_planned_this_week: number
-  households_sent_cart_this_week: number
-}
 
 const formatUsd = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 import type { User } from '@supabase/supabase-js'
@@ -162,10 +153,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
   const [heroSlide, setHeroSlide] = useState(0)
   const [heroPaused, setHeroPaused] = useState(false)
   const [creatorMenuRecipes, setCreatorMenuRecipes] = useState<any[]>([])
-  const [homeActiveUsers, setHomeActiveUsers] = useState(0)
   const [creatorStats, setCreatorStats] = useState<CreatorStats | null>(null)
   const [creatorStatsError, setCreatorStatsError] = useState(false)
-  const [homeMenusThisWeek, setHomeMenusThisWeek] = useState(0)
   const [subscription, setSubscription] = useState<any>(null)
   const [subLoading, setSubLoading] = useState(true)
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('monthly')
@@ -228,12 +217,11 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     fetchRecipes()
     fetchFamilyProfile()
     fetchPacks()
-    fetchHomeStats()
     fetchCreatorFavorites()
     fetchSubscription()
     fetchCreatorStats()
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) { fetchEarnings(); fetchPayouts() }
+      if (session) fetchPayouts()
     })
   }, [tenantId])
 
@@ -338,33 +326,6 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     if (data) setRecipes(data)
   }
 
-  const fetchEarnings = async () => {
-    const { data } = await supabase
-      .from('user_purchases')
-      .select('amount_cents, recipe_pack_id, purchased_at, created_at, recipe_packs(name, price_cents)')
-      .eq('tenant_id', tenantId)
-      .eq('status', 'paid')
-    if (!data) return
-    const byPack: Record<string, any> = {}
-    for (const p of data) {
-      const packId = p.recipe_pack_id
-      if (!byPack[packId]) {
-        byPack[packId] = {
-          pack_name: (p.recipe_packs as any)?.name || 'Unknown',
-          units_sold: 0,
-          gross_cents: 0,
-        }
-      }
-      byPack[packId].units_sold += 1
-      byPack[packId].gross_cents += p.amount_cents
-    }
-    setEarnings(Object.values(byPack))
-    const now = new Date()
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-    const thisMonth = data.filter(p => Date.parse((p as any).purchased_at || (p as any).created_at || '') >= monthStart)
-    setPackThisMonth({ gross_cents: thisMonth.reduce((s, p) => s + (p.amount_cents || 0), 0), units: thisMonth.length })
-  }
-
   const fetchPayouts = async () => {
     const { data } = await supabase
       .from('creator_payouts')
@@ -383,39 +344,17 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     if (data) setPacks(data)
   }
 
+  // Subscriptions, pack sales and menu activity all come back as totals from creator-stats.
   const fetchCreatorStats = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) return
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/creator-stats`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}`, 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
-        body: JSON.stringify({ tenant_id: tenantId, week_start: getLocalWeekStartKey() }),
-      })
-      if (!res.ok) throw new Error(`creator-stats ${res.status}`)
-      setCreatorStats(await res.json())
+      const stats = await loadCreatorStats(tenantId)
+      setCreatorStats(stats)
+      setEarnings(stats.pack_sales || [])
+      setPackThisMonth(stats.pack_this_month || { gross_cents: 0, units: 0 })
       setCreatorStatsError(false)
     } catch (err) {
       console.error('Could not load creator stats:', err)
       setCreatorStatsError(true)
-    }
-  }
-
-  const fetchHomeStats = async () => {
-    // Get the start of the current week (Sunday)
-    const weekStartStr = getLocalWeekStartKey()
-
-    // Creators can see all weekly_menus in their tenant (weekly_menus_creator_select policy)
-    const { data: allMenus } = await supabase
-      .from('weekly_menus')
-      .select('family_id, week_start_date')
-      .eq('tenant_id', tenantId)
-
-    if (allMenus) {
-      const uniqueUsers = new Set(allMenus.map(m => m.family_id)).size
-      const menusThisWeek = allMenus.filter(m => m.week_start_date === weekStartStr).length
-      setHomeActiveUsers(uniqueUsers)
-      setHomeMenusThisWeek(menusThisWeek)
     }
   }
 
@@ -763,8 +702,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               </div>
               <div className="studio-kpi">
                 <span>Households cooking this week</span>
-                <strong>{creatorStats ? creatorStats.households_planned_this_week : homeMenusThisWeek}</strong>
-                <small>{creatorStats ? `${creatorStats.households_sent_cart_this_week} sent a cart to Instacart` : `${homeActiveUsers} households so far`}</small>
+                <strong>{creatorStats ? creatorStats.households_planned_this_week : '—'}</strong>
+                <small>{creatorStats ? `${creatorStats.households_sent_cart_this_week} sent a cart to Instacart` : ' '}</small>
               </div>
             </section>
             {/* ── Creator's own meal plan status ── */}

@@ -3,9 +3,8 @@
 // Pass {"dry_run": true} to see who would be emailed without sending.
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET,
-//      RESEND_API_KEY, REMINDER_FROM_EMAIL (a sender on a domain verified in Resend,
-//      e.g. "Erica at Createry <hello@createry.app>"). Without REMINDER_FROM_EMAIL
-//      the job runs as a dry run.
+//      RESEND_API_KEY. Sends from hello@createry.app (verified in Resend);
+//      REMINDER_FROM_EMAIL overrides the sender.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
@@ -80,9 +79,9 @@ Deno.serve(async (req) => {
 
   let dryRun = false
   try { dryRun = !!(await req.json())?.dry_run } catch { /* no body */ }
-  const from = Deno.env.get('REMINDER_FROM_EMAIL')
+  const from = Deno.env.get('REMINDER_FROM_EMAIL') || 'Erica at Createry <hello@createry.app>'
   const resendKey = Deno.env.get('RESEND_API_KEY')
-  if (!from || !resendKey) dryRun = true
+  if (!resendKey) dryRun = true
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 

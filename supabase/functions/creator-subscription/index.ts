@@ -18,19 +18,19 @@ const corsHeaders = {
 
 
 // Creator plan: $99 a month or $999 a year, after a 30-day free trial.
-// Set STRIPE_CREATOR_PRICE_MONTHLY / STRIPE_CREATOR_PRICE_ANNUAL to use saved Stripe prices;
-// without them Checkout builds the price inline at these amounts.
+// Uses the saved Stripe prices below (created Nov 29, 2026 on the Plate Creator products).
+// STRIPE_CREATOR_PRICE_MONTHLY / STRIPE_CREATOR_PRICE_ANNUAL override them.
 const CREATOR_TRIAL_DAYS = 30
 const CREATOR_PLANS = {
-  monthly: { amount: 9900, interval: 'month' as const, env: 'STRIPE_CREATOR_PRICE_MONTHLY' },
-  annual: { amount: 99900, interval: 'year' as const, env: 'STRIPE_CREATOR_PRICE_ANNUAL' },
+  monthly: { amount: 9900, interval: 'month' as const, env: 'STRIPE_CREATOR_PRICE_MONTHLY', price: 'price_1UhLHrJzNLT19PhaiqO1zjZA' },
+  annual: { amount: 99900, interval: 'year' as const, env: 'STRIPE_CREATOR_PRICE_ANNUAL', price: 'price_1UhLIdJzNLT19PhaQ5CyOOCy' },
 }
 const LEGACY_MONTHLY_PRICE = 'price_1TNdqeJzNLT19Phao9z7oH4u'
 const LEGACY_ANNUAL_PRICE = 'price_1TNdwNJzNLT19PhaZF15La1v'
 
 function creatorLineItem(plan: 'monthly' | 'annual') {
   const cfg = CREATOR_PLANS[plan]
-  const savedPrice = Deno.env.get(cfg.env)
+  const savedPrice = Deno.env.get(cfg.env) || cfg.price
   if (savedPrice) return { price: savedPrice, quantity: 1 }
   const product = Deno.env.get('STRIPE_CREATOR_PRODUCT_ID')
   return {

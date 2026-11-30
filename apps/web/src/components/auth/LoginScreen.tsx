@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { takeAuthNotice } from '../../lib/verifiedSession'
 import type { User } from '@supabase/supabase-js'
 import type { TenantConfig } from '../../lib/tenant'
+import type { SignupIntent } from '../../lib/signupIntent'
 import BrandMark from '../shared/BrandMark'
 import './LoginScreen.css'
 
@@ -10,9 +11,10 @@ interface Props {
   onGoogleSignIn: () => void
   onSignIn: (user: User) => void
   tenant?: TenantConfig | null
+  creatorIntent?: SignupIntent | null
 }
 
-export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props) {
+export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant, creatorIntent }: Props) {
   const brandColor = tenant?.primary_color || '#B8401B'
   const tagline = tenant?.tagline || 'Your recipes, your week, your way. Plan meals and take a ready-to-shop list with you.'
   const isCreatorBranded = !!tenant && tenant.id !== 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
@@ -24,7 +26,7 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props)
     }
     onGoogleSignIn()
   }
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [mode, setMode] = useState<'login' | 'signup'>(creatorIntent ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -94,9 +96,9 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props)
         <div className="login-story-inner">
           <BrandMark tenant={tenant} onDark />
           <div className="login-story-copy">
-            <span className="login-eyebrow">{isCreatorBranded ? 'A kitchen of your own' : 'GOOD FOOD, LESS GUESSWORK'}</span>
-            <h1>{isCreatorBranded ? 'Your kitchen. Your way.' : <>Your week looks<br />better from here<span className="login-period">.</span></>}</h1>
-            <p>{tagline}</p>
+            <span className="login-eyebrow">{creatorIntent ? 'FOR FOOD CREATORS' : isCreatorBranded ? 'A kitchen of your own' : 'GOOD FOOD, LESS GUESSWORK'}</span>
+            <h1>{creatorIntent ? <>Your recipes, as an app<span className="login-period">.</span></> : isCreatorBranded ? 'Your kitchen. Your way.' : <>Your week looks<br />better from here<span className="login-period">.</span></>}</h1>
+            <p>{creatorIntent ? 'Your audience plans their week from your recipes and sends the groceries to Instacart. You keep 80%.' : tagline}</p>
           </div>
           <div className="login-visual" aria-hidden="true">
             <div className="login-note login-note-top"><span>THE WEEK AHEAD</span><strong>A plan that fits real life.</strong></div>
@@ -117,9 +119,9 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props)
         <div className="login-entry-inner">
           <div className="login-mobile-brand"><BrandMark tenant={tenant} /></div>
           <div className="login-heading">
-            <span className="login-eyebrow">{isCreatorBranded ? 'YOUR BRANDED EXPERIENCE' : 'WELCOME TO CREATERY'}</span>
-            <h2>{mode === 'login' ? 'Welcome back.' : 'Come on in.'}</h2>
-            <p>{mode === 'login' ? 'Sign in and pick up where you left off.' : 'Start with the recipes you love.'}</p>
+            <span className="login-eyebrow">{creatorIntent ? 'START YOUR APP FREE' : isCreatorBranded ? 'YOUR BRANDED EXPERIENCE' : 'WELCOME TO CREATERY'}</span>
+            <h2>{mode === 'login' ? 'Welcome back.' : creatorIntent ? (creatorIntent.brand ? `Let's build ${creatorIntent.brand.replace(/[.!?]+$/, '')}.` : "Let's build your app.") : 'Come on in.'}</h2>
+            <p>{mode === 'login' ? 'Sign in and pick up where you left off.' : creatorIntent ? 'Create your account. Your first 30 days are free.' : 'Start with the recipes you love.'}</p>
           </div>
           {authNotice && <p className="login-error" role="alert">{authNotice}</p>}
 

@@ -5,11 +5,16 @@ const corsHeaders = {
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!
 
+const esc = (v: unknown) => String(v ?? '').slice(0, 5000).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
   try {
-    const { name, email, subject, message } = await req.json()
+    const raw = await req.json()
+    const name = esc(raw.name), subject = esc(raw.subject).slice(0, 200), message = esc(raw.message)
+    const email = typeof raw.email === 'string' && EMAIL_RE.test(raw.email.trim()) ? raw.email.trim() : ''
 
     if (!name || !email || !subject || !message) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
@@ -24,8 +29,9 @@ Deno.serve(async (req) => {
         'Authorization': `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: 'onboarding@resend.dev',
+        from: Deno.env.get('SUPPORT_FROM_EMAIL') || 'Createry Support <support@createry.app>',
         to: 'erica@momentummasteryhq.com',
+        ...(email ? { reply_to: email } : {}),
         subject: `[Createry Support] ${subject}`,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">

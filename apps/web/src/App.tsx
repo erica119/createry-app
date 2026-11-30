@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from './lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from './lib/verifiedSession'
 import { applyRecipeOverrides, getRecipeOverrides } from './lib/recipeOverrides'
-import { resolveTenant, clearCreatorSession } from './lib/tenant'
+import { resolveTenant, clearCreatorSession, getRequestedSubdomain, subdomainFromHost } from './lib/tenant'
 import { getLocalWeekStartKey, addDaysToKey } from './lib/dates'
 import { firstNameOf } from './lib/people'
 import { applyBrandColor, readableBrandColor } from './lib/brand'
@@ -21,6 +21,7 @@ import LoginScreen from './components/auth/LoginScreen'
 import RecipeModal from './components/recipes/RecipeModal'
 import RecipeImport from './components/recipes/RecipeImport'
 import RoleSelect from './components/auth/RoleSelect'
+import { readSignupIntent } from './lib/signupIntent'
 import CreatorOnboarding from './components/creator/CreatorOnboarding'
 import CreatorDashboard from './components/creator/CreatorDashboard'
 import ProfileSettings from './components/profile/ProfileSettings'
@@ -58,8 +59,7 @@ export default function App() {
   const [isOperator, setIsOperator] = useState(false)
   const [tenant, setTenant] = useState<TenantConfig | null>(() => {
     // Synchronously initialize from localStorage so branding shows immediately
-    const subdomain = new URLSearchParams(window.location.search).get('creator') 
-      || localStorage.getItem('creator_subdomain')
+    const subdomain = getRequestedSubdomain()
     if (subdomain) {
       // Return a placeholder with just the subdomain — will be replaced by resolveTenant
       return { id: FALLBACK_TENANT_ID, brand_name: '', primary_color: '', tagline: null, logo_url: null, subdomain }
@@ -277,9 +277,13 @@ export default function App() {
     }
     // If no family profile, stay 'unknown' so role select shows
     // unless we came from a creator URL right now - then go straight to user onboarding
-    else if (new URLSearchParams(window.location.search).get('creator') || pendingTenantId) {
+    else if (new URLSearchParams(window.location.search).get('creator') || subdomainFromHost() || pendingTenantId) {
       setAppMode('user')
       setView('dashboard')
+    }
+    // Came from "Start your app free" on the marketing site: skip the role question
+    else if (readSignupIntent()) {
+      setAppMode('creator')
     }
     // Brand new user with no context - show role select
   }
@@ -532,7 +536,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginScreen onGoogleSignIn={signInWithGoogle} onSignIn={setUser} tenant={tenant} />
+    return <LoginScreen onGoogleSignIn={signInWithGoogle} onSignIn={setUser} tenant={tenant} creatorIntent={readSignupIntent()} />
   }
 
   if (appMode === 'unknown') {

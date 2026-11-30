@@ -1,3 +1,4 @@
+import { Check, PackageCheck, Pencil, Printer, ShoppingCart, Trash2 } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 
@@ -207,22 +208,22 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
     /^(?:arge|rilled|emon|reen|alt)\b/i.test(item.name))
   ) || []
 
-  if (loading) return <p style={{ color: '#52645A' }}>Loading shopping list...</p>
+  if (loading) return <p style={{ color: '#3F4D45' }}>Loading shopping list...</p>
 
   if (!list) {
     return (
-      <div style={{ textAlign: 'center', padding: '3rem 2rem', background: 'white', borderRadius: '16px', border: '1px solid #DDCDBB' }}>
-        <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🛒</div>
-        <h3 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.5rem', fontSize: '1.25rem' }}>Ready to shop?</h3>
-        <p style={{ color: '#52645A', margin: '0 0 1.5rem', fontSize: '0.95rem' }}>
+      <div style={{ textAlign: 'center', padding: '3rem 2rem', background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5' }}>
+        <div style={{ marginBottom: '1rem', color: 'var(--color-primary)', display: 'flex', justifyContent: 'center' }}><ShoppingCart size={40} aria-hidden="true" /></div>
+        <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem', fontSize: '1.25rem' }}>Ready to shop?</h3>
+        <p style={{ color: '#3F4D45', margin: '0 0 1.5rem', fontSize: '0.95rem' }}>
           {stale ? 'A meal or recipe changed. Rebuild to get the right ingredients while keeping your shopping adjustments.' : "We'll gather the ingredients from your plan."}
         </p>
         <button
           onClick={generateList}
           disabled={generating}
-          style={{ background: '#C9471F', color: 'white', border: 'none', padding: '0.875rem 2rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: generating ? 'not-allowed' : 'pointer', opacity: generating ? 0.7 : 1, fontFamily: 'var(--font-sans)' }}
+          style={{ background: '#B8401B', color: 'white', border: 'none', padding: '0.875rem 2rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: generating ? 'not-allowed' : 'pointer', opacity: generating ? 0.7 : 1, fontFamily: 'var(--font-sans)' }}
         >
-          {generating ? 'Building list...' : '✨ Build Shopping List'}
+          {generating ? 'Building your list…' : 'Build my shopping list'}
         </button>
         {error && <p style={{ color: '#dc2626', marginTop: '1rem', fontSize: '0.9rem' }}>{error}</p>}
       </div>
@@ -235,8 +236,8 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
       {/* Header */}
       <div className="shopping-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: '#1F3B30', margin: '0 0 0.25rem' }}>Shopping List</h2>
-          <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', color: '#14231C', margin: '0 0 0.25rem' }}>Shopping List</h2>
+          <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>
             {checkedCount} of {totalCount} items checked
           </p>
         </div>
@@ -266,12 +267,12 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
               {generating ? 'Preparing Instacart…' : 'Shop on Instacart'}
             </button>
           )}
-          <button onClick={() => window.print()} style={{ background: "#C9471F", color: "white", border: "none", padding: "0.6rem 1rem", borderRadius: "8px", fontSize: "0.875rem", fontWeight: "600", cursor: "pointer", fontFamily: "sans-serif" }}>🖨️ Print List</button>
+          <button onClick={() => window.print()} className="btn-secondary" style={{ padding: "0.6rem 1rem", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}><Printer size={18} aria-hidden="true" />Print list</button>
 
           <button
             onClick={generateList}
             disabled={generating}
-            style={{ background: 'white', color: '#52645A', border: '1.5px solid #DDCDBB', padding: '0.6rem 1rem', borderRadius: '8px', fontSize: '0.875rem', cursor: generating ? 'not-allowed' : 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}
+            style={{ background: 'white', color: '#3F4D45', border: '1.5px solid #E6E0D5', padding: '0.6rem 1rem', borderRadius: '8px', fontSize: '0.875rem', cursor: generating ? 'not-allowed' : 'pointer', fontWeight: '500', fontFamily: 'var(--font-sans)' }}
           >
             {generating ? 'Rebuilding...' : '↺ Rebuild'}
           </button>
@@ -289,7 +290,7 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
         </p>
       )}
       {!list.instacart_cart_url && (
-        <p id="instacart-availability" role="status" style={{ color: '#52645A', fontSize: '0.9rem', marginBottom: '1rem' }}>
+        <p id="instacart-availability" role="status" style={{ color: '#3F4D45', fontSize: '0.9rem', marginBottom: '1rem' }}>
           {generating ? 'Updating your Instacart list with your latest changes…' : instacartFailed ? 'An Instacart link could not be created. Tap Shop on Instacart to try again.' : 'Tap Shop on Instacart to prepare your current list.'}
         </p>
       )}
@@ -312,19 +313,19 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
         </p>
       )}
 
-      <div style={{ background: 'white', border: '1px solid #DDCDBB', borderRadius: '12px', padding: '1rem', marginBottom: '1.25rem' }}>
-        <label htmlFor="extra-shopping-item" style={{ display: 'block', fontWeight: 700, color: '#1F3B30', marginBottom: '0.5rem' }}>Add something else</label>
+      <div style={{ background: 'white', border: '1px solid #E6E0D5', borderRadius: '12px', padding: '1rem', marginBottom: '1.25rem' }}>
+        <label htmlFor="extra-shopping-item" style={{ display: 'block', fontWeight: 700, color: '#14231C', marginBottom: '0.5rem' }}>Add something else</label>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <input id="extra-shopping-item" value={newItemName} onChange={e => setNewItemName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addItem() }} placeholder="Milk, paper towels…"
-            style={{ flex: 1, minWidth: 0, padding: '0.7rem', border: '1px solid #DDCDBB', borderRadius: '8px', fontSize: '0.9rem' }} />
+            style={{ flex: 1, minWidth: 0, padding: '0.7rem', border: '1px solid #E6E0D5', borderRadius: '8px', fontSize: '0.9rem' }} />
           <button onClick={addItem} disabled={savingItems || !newItemName.trim()} className="btn-primary">Add</button>
         </div>
       </div>
 
       {/* Progress bar */}
       {totalCount > 0 && (
-        <div style={{ background: '#DDCDBB', borderRadius: '4px', height: '6px', marginBottom: '1.5rem', overflow: 'hidden' }}>
-          <div style={{ background: '#16a34a', height: '6px', width: `${(checkedCount / totalCount) * 100}%`, transition: 'width 0.3s ease', borderRadius: '4px' }} />
+        <div style={{ background: '#E6E0D5', borderRadius: '4px', height: '6px', marginBottom: '1.5rem', overflow: 'hidden' }}>
+          <div style={{ background: '#15803D', height: '6px', width: `${(checkedCount / totalCount) * 100}%`, transition: 'width 0.3s ease', borderRadius: '4px' }} />
         </div>
       )}
 
@@ -333,17 +334,17 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([aisle, items]) => (
           <div key={aisle} style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.75rem', color: '#687A70', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: '700' }}>
+            <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.75rem', color: '#5C6B62', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: '700' }}>
               {aisle}
             </h3>
-            <div style={{ background: 'white', borderRadius: '12px', border: '1px solid #DDCDBB', overflow: 'hidden' }}>
+            <div style={{ background: 'white', borderRadius: '12px', border: '1px solid #E6E0D5', overflow: 'hidden' }}>
               {items.map((item, i) => (
                 <div
                   key={i}
                   className="shopping-item-row"
                   style={{
                     display: 'flex', alignItems: 'center', padding: '0.875rem 1rem',
-                    borderBottom: i < items.length - 1 ? '1px solid #F5E8D7' : 'none',
+                    borderBottom: i < items.length - 1 ? '1px solid #F2EEE7' : 'none',
                     background: item.checked ? '#FAFAF8' : 'white',
                     transition: 'background 0.15s ease',
                   }}
@@ -351,23 +352,23 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
                   <button type="button" onClick={() => toggleItem(item.index)} disabled={savingItems} role="checkbox" aria-checked={item.checked} aria-label={`${item.name} ${item.checked ? 'checked' : 'not checked'}`}
                     style={{
                     width: '44px', height: '44px', borderRadius: '50%', flexShrink: 0, marginRight: '0.5rem', cursor: 'pointer',
-                    border: `2px solid ${item.checked ? '#16a34a' : '#DDCDBB'}`,
-                    background: item.checked ? '#16a34a' : 'white',
+                    border: `2px solid ${item.checked ? 'var(--color-primary)' : '#B9C2BB'}`,
+                    background: item.checked ? 'var(--color-primary)' : 'white',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     color: 'white', fontSize: '0.7rem', fontWeight: '700', transition: 'all 0.15s ease',
                   }}>
-                    {item.checked && '✓'}
+                    {item.checked && <Check size={18} strokeWidth={3} aria-hidden="true" />}
                   </button>
                   <div className="shopping-item-details" style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ fontSize: '0.95rem', color: item.checked ? '#687A70' : '#1F3B30', textDecoration: item.checked ? 'line-through' : 'none', fontWeight: '500' }}>
+                    <span style={{ fontSize: '0.95rem', color: item.checked ? '#5C6B62' : '#14231C', textDecoration: item.checked ? 'line-through' : 'none', fontWeight: '500' }}>
                       {item.name}
                     </span>
                     {(item.quantity > 0 || item.unit) && (
-                      <span style={{ color: '#687A70', fontSize: '0.85rem', marginLeft: '0.5rem' }}>
+                      <span style={{ color: '#5C6B62', fontSize: '0.85rem', marginLeft: '0.5rem' }}>
                         {item.quantity > 0 ? `${item.quantity} ${item.unit}` : item.unit}
                       </span>
                     )}
-                    {item.recipe_sources.length > 0 && <div style={{ color: '#8A9A8F', fontSize: '0.7rem', marginTop: '0.15rem' }}>{item.recipe_sources.slice(0, 2).join(', ')}</div>}
+                    {item.recipe_sources.length > 0 && <div style={{ color: '#5C6B62', fontSize: '0.7rem', marginTop: '0.15rem' }}>{item.recipe_sources.slice(0, 2).join(', ')}</div>}
                   </div>
                   <div className="shopping-item-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     {editingItem === item.index ? <>
@@ -375,9 +376,9 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
                       <button onClick={() => saveQuantity(item.index)} disabled={savingItems} className="btn-secondary">Save</button>
                       <button onClick={() => setEditingItem(null)} className="btn-secondary">Cancel</button>
                     </> : <>
-                      <button onClick={() => { setEditingItem(item.index); setEditQuantity(String(item.quantity || 1)) }} className="btn-secondary" aria-label={`Change quantity for ${item.name}`}>Edit amount</button>
-                      {item.is_custom ? <button onClick={() => deleteCustomItem(item.index)} disabled={savingItems} className="btn-secondary" aria-label={`Remove ${item.name}`}>Remove</button>
-                        : <button onClick={() => togglePantry(item.index)} disabled={savingItems} className="btn-secondary" aria-label={`Mark ${item.name} as already at home`}>Have it</button>}
+                      <button onClick={() => { setEditingItem(item.index); setEditQuantity(String(item.quantity || 1)) }} className="btn-secondary btn-icon" aria-label={`Change quantity for ${item.name}`} title="Edit amount"><Pencil size={18} aria-hidden="true" /></button>
+                      {item.is_custom ? <button onClick={() => deleteCustomItem(item.index)} disabled={savingItems} className="btn-secondary btn-icon" aria-label={`Remove ${item.name}`} title="Remove"><Trash2 size={18} aria-hidden="true" /></button>
+                        : <button onClick={() => togglePantry(item.index)} disabled={savingItems} className="btn-secondary btn-icon" aria-label={`Mark ${item.name} as already at home`} title="Already have it"><PackageCheck size={18} aria-hidden="true" /></button>}
                     </>}
                   </div>
                 </div>
@@ -388,9 +389,9 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
       }
       {pantryItems.length > 0 && <div style={{ margin: '1rem 0' }}>
         <button onClick={() => setShowPantry(!showPantry)} className="btn-secondary" aria-expanded={showPantry}>{showPantry ? 'Hide' : 'Show'} already at home ({pantryItems.length})</button>
-        {showPantry && <div style={{ marginTop: '0.5rem', background: 'white', border: '1px solid #DDCDBB', borderRadius: '12px' }}>
-          {pantryItems.map(item => <div key={item.index} style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #F5E8D7', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ color: '#52645A' }}>{item.name}</span>
+        {showPantry && <div style={{ marginTop: '0.5rem', background: 'white', border: '1px solid #E6E0D5', borderRadius: '12px' }}>
+          {pantryItems.map(item => <div key={item.index} style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #F2EEE7', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+            <span style={{ color: '#3F4D45' }}>{item.name}</span>
             <button onClick={() => togglePantry(item.index)} disabled={savingItems} className="btn-secondary">Put back on list</button>
           </div>)}
         </div>}
@@ -399,7 +400,7 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
         <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
           <button
             onClick={markShoppingComplete}
-            style={{ background: '#16a34a', color: 'white', border: 'none', padding: '0.875rem 2rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
+            style={{ background: '#15803D', color: 'white', border: 'none', padding: '0.875rem 2rem', borderRadius: '10px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
           >
             ✓ Shopping Complete
           </button>
@@ -407,7 +408,7 @@ export default function ShoppingList({ menuId, familyId, tenantId, onShoppingCom
       )}
       {list.status === 'complete' && (
         <div style={{ marginTop: '1.5rem', textAlign: 'center', padding: '1rem', background: '#f0fdf4', borderRadius: '12px', border: '1px solid #86efac' }}>
-          <p style={{ margin: 0, color: '#16a34a', fontWeight: '600', fontSize: '0.95rem' }}>✓ Shopping complete! Enjoy your meals this week.</p>
+          <p style={{ margin: 0, color: '#15803D', fontWeight: '600', fontSize: '0.95rem' }}>✓ Shopping complete! Enjoy your meals this week.</p>
         </div>
       )}
     </div>

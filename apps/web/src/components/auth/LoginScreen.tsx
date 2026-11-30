@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props) {
-  const brandColor = tenant?.primary_color || '#C9471F'
+  const brandColor = tenant?.primary_color || '#B8401B'
   const tagline = tenant?.tagline || 'Your recipes, your week, your way. Plan meals and take a ready-to-shop list with you.'
   const isCreatorBranded = !!tenant && tenant.id !== 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 
@@ -75,13 +75,13 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props)
 
   if (confirmationSent) {
     return (
-      <div style={{ minHeight: '100vh', background: '#FAF3E8', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', padding: '2rem', textAlign: 'center' }}>
+      <div style={{ minHeight: '100vh', background: '#FBF8F3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', padding: '2rem', textAlign: 'center' }}>
         <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📧</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', margin: '0 0 0.5rem' }}>Check your email</h2>
-        <p style={{ color: '#52645A', maxWidth: '360px', lineHeight: 1.6 }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.5rem' }}>Check your email</h2>
+        <p style={{ color: '#3F4D45', maxWidth: '360px', lineHeight: 1.6 }}>
           We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account and sign in.
         </p>
-        <button onClick={() => setConfirmationSent(false)} style={{ marginTop: '1.5rem', background: 'none', border: 'none', color: '#C9471F', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: '0.9rem', fontWeight: '600' }}>
+        <button onClick={() => setConfirmationSent(false)} style={{ marginTop: '1.5rem', background: 'none', border: 'none', color: '#B8401B', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: '0.9rem', fontWeight: '600' }}>
           ← Back to sign in
         </button>
       </div>

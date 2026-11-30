@@ -482,57 +482,12 @@ export default function App() {
 
   const path = window.location.pathname
 
-  const legalFooter = (
-    <footer style={{ padding: '0.6rem 2rem', background: 'rgba(244,235,225,0.95)', borderTop: '1px solid #E6E0D5', display: 'flex', justifyContent: 'center', gap: '1.5rem', alignItems: 'center' }}>
-      <a href="/terms" style={{ fontSize: '0.75rem', color: '#B8401B', textDecoration: 'none', fontWeight: '500' }}>Terms</a>
-      <a href="/privacy" style={{ fontSize: '0.75rem', color: '#B8401B', textDecoration: 'none', fontWeight: '500' }}>Privacy</a>
-      <a href="/cookies" style={{ fontSize: '0.75rem', color: '#B8401B', textDecoration: 'none', fontWeight: '500' }}>Cookies</a>
-    </footer>
-  )
-
-  if (path === '/terms') {
-    return (
-      <div style={{ fontFamily: 'var(--font-sans)', minHeight: '100vh', background: '#FBF8F3', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '3rem 2rem', flex: 1 }}>
-          <a href="/" style={{ fontSize: '0.85rem', color: '#B8401B', textDecoration: 'none', fontWeight: '600', display: 'block', marginBottom: '2rem' }}>← Back</a>
-          <h1 style={{ fontFamily: 'var(--font-display)', color: '#14231C', marginBottom: '0.5rem' }}>Terms of Service</h1>
-          <p style={{ color: '#5C6B62', fontSize: '0.85rem', marginBottom: '2rem' }}>Effective July 1, 2025</p>
-          <p style={{ color: '#3F4D45', lineHeight: 1.7, marginBottom: '1rem' }}>For the full Terms of Service, please visit:</p>
-          <a href="https://www.notion.so/Terms-of-Service-33cf2e6d5092819ab105d956ab1c5d62" target="_blank" rel="noopener noreferrer" style={{ color: '#B8401B', fontWeight: '600', fontSize: '1rem' }}>View Terms of Service →</a>
-        </div>
-        {legalFooter}
-      </div>
-    )
-  }
-
-  if (path === '/privacy') {
-    return (
-      <div style={{ fontFamily: 'var(--font-sans)', minHeight: '100vh', background: '#FBF8F3', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '3rem 2rem', flex: 1 }}>
-          <a href="/" style={{ fontSize: '0.85rem', color: '#B8401B', textDecoration: 'none', fontWeight: '600', display: 'block', marginBottom: '2rem' }}>← Back</a>
-          <h1 style={{ fontFamily: 'var(--font-display)', color: '#14231C', marginBottom: '0.5rem' }}>Privacy Policy</h1>
-          <p style={{ color: '#5C6B62', fontSize: '0.85rem', marginBottom: '2rem' }}>Effective July 1, 2025</p>
-          <p style={{ color: '#3F4D45', lineHeight: 1.7, marginBottom: '1rem' }}>For the full Privacy Policy, please visit:</p>
-          <a href="https://www.notion.so/Privacy-Policy-33cf2e6d509281b282d0c0bdb872eff8" target="_blank" rel="noopener noreferrer" style={{ color: '#B8401B', fontWeight: '600', fontSize: '1rem' }}>View Privacy Policy →</a>
-        </div>
-        {legalFooter}
-      </div>
-    )
-  }
-
-  if (path === '/cookies') {
-    return (
-      <div style={{ fontFamily: 'var(--font-sans)', minHeight: '100vh', background: '#FBF8F3', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '3rem 2rem', flex: 1 }}>
-          <a href="/" style={{ fontSize: '0.85rem', color: '#B8401B', textDecoration: 'none', fontWeight: '600', display: 'block', marginBottom: '2rem' }}>← Back</a>
-          <h1 style={{ fontFamily: 'var(--font-display)', color: '#14231C', marginBottom: '0.5rem' }}>Cookies Policy</h1>
-          <p style={{ color: '#5C6B62', fontSize: '0.85rem', marginBottom: '2rem' }}>Effective July 1, 2025</p>
-          <p style={{ color: '#3F4D45', lineHeight: 1.7, marginBottom: '1rem' }}>For the full Cookies Policy, please visit:</p>
-          <a href="https://www.notion.so/Cookies-Policy-33cf2e6d5092819083bfe0df26e03c71" target="_blank" rel="noopener noreferrer" style={{ color: '#B8401B', fontWeight: '600', fontSize: '1rem' }}>View Cookies Policy →</a>
-        </div>
-        {legalFooter}
-      </div>
-    )
+  // Legal pages are static files (public/*.html). Netlify serves them directly;
+  // this only catches a stray SPA load of the bare path.
+  const legalPaths = ['/terms', '/privacy', '/cookies', '/creator-agreement']
+  if (legalPaths.includes(path.replace(/\/$/, ''))) {
+    window.location.replace(`${path.replace(/\/$/, '')}.html`)
+    return null
   }
 
   if (!user) {

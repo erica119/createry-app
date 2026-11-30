@@ -143,7 +143,7 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant, creatorI
             {mode === 'signup' && (
               <label className="login-terms" htmlFor="tos-accept">
                 <input type="checkbox" id="tos-accept" checked={tosAccepted} onChange={e => setTosAccepted(e.target.checked)} />
-                <span>I agree to the <a href="https://www.notion.so/Terms-of-Service-33cf2e6d5092819ab105d956ab1c5d62" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="https://www.notion.so/Privacy-Policy-33cf2e6d509281b282d0c0bdb872eff8" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
+                <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
               </label>
             )}
             <button className="login-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in →' : 'Create account →'}</button>

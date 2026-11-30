@@ -749,7 +749,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <button type="button" className="studio-kpi studio-kpi-hero studio-kpi-link" onClick={() => setView('earnings')}>
                 <span>Estimated earnings this month</span>
                 <strong>{creatorStats ? formatUsd(creatorStats.estimated_monthly_earnings_cents + Math.round(packThisMonth.gross_cents * 0.8)) : '—'}</strong>
-                <small>Subscriptions and packs, your 80% <em>See earnings →</em></small>
+                <small>Subscriptions and recipe packs <em>See earnings →</em></small>
               </button>
               <div className="studio-kpi">
                 <span>Paying subscribers</span>
@@ -1282,7 +1282,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <div className="studio-kpi studio-kpi-hero">
                 <span>Estimated this month</span>
                 <strong>{creatorStats ? formatUsd(creatorStats.estimated_monthly_earnings_cents + Math.round(packThisMonth.gross_cents * 0.8)) : '—'}</strong>
-                <small>Your 80%, before Stripe fees</small>
+                <small>Subscriptions plus recipe packs sold this month</small>
               </div>
               <div className="studio-kpi">
                 <span>From subscriptions</span>
@@ -1305,7 +1305,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <div style={{ background: '#FFF8EC', border: '1px solid #F5A623', borderRadius: '16px', padding: '1.5rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
                 <div>
                   <div style={{ fontWeight: '600', color: '#14231C', marginBottom: '0.25rem' }}>Connect Stripe to get paid</div>
-                  <div style={{ color: '#3F4D45', fontSize: '0.85rem' }}>Your 80% of audience subscriptions and recipe pack sales goes straight to your connected Stripe account.</div>
+                  <div style={{ color: '#3F4D45', fontSize: '0.85rem' }}>Your earnings from audience subscriptions and recipe packs are paid straight to your connected Stripe account.</div>
                 </div>
                 <button
                   onClick={async () => {
@@ -1341,7 +1341,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             )}
             <div className="earnings-section">
               <h3>Audience subscriptions</h3>
-              <p>Households pay $9 a month or $90 a year after a 7-day free trial. You keep 80%.</p>
+              <p>Households pay $9 a month or $90 a year after a 7-day free trial.</p>
               <div className="earnings-mini">
                 <div><strong>{creatorStats ? creatorStats.paying_subscribers : '—'}</strong><span>Paying now</span></div>
                 <div><strong>{creatorStats ? creatorStats.new_paying_this_week : '—'}</strong><span>New this week</span></div>
@@ -1352,7 +1352,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
 
             <div className="earnings-section">
               <h3>Recipe packs</h3>
-              <p>One-time purchases of your recipe packs. You keep 80% of each sale.</p>
+              <p>One-time purchases of your recipe packs.</p>
             </div>
             {earnings.length === 0 ? (
               <div className="creator-empty">
@@ -1362,10 +1362,9 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               </div>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
                   {[
-                    { label: 'Pack sales, all time', value: `$${(earnings.reduce((s, e) => s + e.gross_cents, 0) / 100).toFixed(2)}` },
-                    { label: 'Your 80%, all time', value: `$${(earnings.reduce((s, e) => s + e.gross_cents, 0) * 0.8 / 100).toFixed(2)}` },
+                    { label: 'Earned from packs, all time', value: `$${(earnings.reduce((s, e) => s + e.gross_cents, 0) * 0.8 / 100).toFixed(2)}` },
                     { label: 'Packs sold', value: earnings.reduce((s, e) => s + e.units_sold, 0) },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E6E0D5' }}>
@@ -1376,18 +1375,16 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
                 </div>
 
                 <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5', overflow: 'hidden' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F2EEE7', borderBottom: '1px solid #E6E0D5' }}>
-                    {['Pack', 'Units Sold', 'Gross', 'Your 80%', 'Platform 20%'].map(h => (
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F2EEE7', borderBottom: '1px solid #E6E0D5' }}>
+                    {['Pack', 'Units sold', 'Your earnings'].map(h => (
                       <div key={h} style={{ fontSize: '0.8rem', fontWeight: '700', color: '#3F4D45', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</div>
                     ))}
                   </div>
                   {earnings.map((e, i) => (
-                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', padding: '1rem 1.25rem', borderBottom: i < earnings.length - 1 ? '1px solid #F2EEE7' : 'none', alignItems: 'center' }}>
+                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', padding: '1rem 1.25rem', borderBottom: i < earnings.length - 1 ? '1px solid #F2EEE7' : 'none', alignItems: 'center' }}>
                       <div style={{ fontWeight: '600', color: '#14231C', fontSize: '0.95rem' }}>{e.pack_name}</div>
                       <div style={{ color: '#14231C', fontSize: '0.95rem' }}>{e.units_sold}</div>
-                      <div style={{ color: '#14231C', fontSize: '0.95rem' }}>${(e.gross_cents / 100).toFixed(2)}</div>
                       <div style={{ color: '#15803D', fontWeight: '600', fontSize: '0.95rem' }}>${(e.gross_cents * 0.8 / 100).toFixed(2)}</div>
-                      <div style={{ color: '#5C6B62', fontSize: '0.95rem' }}>${(e.gross_cents * 0.2 / 100).toFixed(2)}</div>
                     </div>
                   ))}
                 </div>
@@ -1399,12 +1396,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1rem', fontSize: '1.2rem' }}>Payout history</h3>
               {payouts.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2rem', background: '#F2EEE7', borderRadius: '16px', border: '1px dashed #D3CBBE' }}>
-                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>No payouts yet. Stripe pays your share of subscriptions and pack sales directly to your connected account.</p>
+                  <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>No payouts yet. Your earnings from subscriptions and recipe packs are paid directly to your connected Stripe account.</p>
                 </div>
               ) : (
                 <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5', overflow: 'hidden' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '0.875rem 1.25rem', background: '#F2EEE7', borderBottom: '1px solid #E6E0D5' }}>
-                    {['Period', 'Amount (Your 80%)', 'Status', 'Date'].map(h => (
+                    {['Period', 'Amount', 'Status', 'Date'].map(h => (
                       <div key={h} style={{ fontSize: '0.8rem', fontWeight: '700', color: '#3F4D45', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</div>
                     ))}
                   </div>

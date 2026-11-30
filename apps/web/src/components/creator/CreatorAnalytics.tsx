@@ -1,6 +1,7 @@
 import { BarChart3, UtensilsCrossed } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchCreatorStats } from '../../lib/creatorStats'
 
 interface Props {
   tenantId: string
@@ -17,19 +18,10 @@ interface RecipeStats {
   appearances: number
 }
 
-interface MonthlySales {
-  month: string
-  count: number
-  revenue_cents: number
-}
-
 interface AnalyticsData {
   totalUsers: number
   totalMenus: number
-  totalRevenue: number
-  totalSales: number
   recipeStats: RecipeStats[]
-  monthlySales: MonthlySales[]
 }
 
 export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarnings }: Props) {
@@ -44,56 +36,22 @@ export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarning
   async function fetchAnalytics() {
     setLoading(true)
 
-    const [
-      { count: totalUsers },
-      { data: menus },
-      { data: purchases },
-      { data: recipes },
-    ] = await Promise.all([
-      supabase.from('family_profiles').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId),
-      supabase.from('weekly_menus').select('menu_data, created_at').eq('tenant_id', tenantId),
-      supabase.from('user_purchases').select('amount_cents, created_at, status').eq('tenant_id', tenantId).eq('status', 'paid'),
+    // Household and menu numbers come back as totals only (see lib/creatorStats.ts).
+    const [stats, { data: recipes }] = await Promise.all([
+      fetchCreatorStats(tenantId).catch(err => { console.error('Could not load creator stats:', err); return null }),
       supabase.from('recipes').select('id, title, meal_type, complexity, image_url').eq('tenant_id', tenantId).eq('source', 'creator').eq('is_active', true),
     ])
 
-    const recipeMap: Record<string, number> = {}
-    for (const menu of menus || []) {
-      const days = menu.menu_data?.days || {}
-      for (const day of Object.values(days) as any[]) {
-        for (const slot of ['breakfast', 'lunch', 'dinner']) {
-          if (day[slot]) {
-            recipeMap[day[slot]] = (recipeMap[day[slot]] || 0) + 1
-          }
-        }
-      }
-    }
-
+    const recipeMap = stats?.recipe_appearances || {}
     const recipeStats: RecipeStats[] = (recipes || [])
       .map(r => ({ ...r, appearances: recipeMap[r.id] || 0 }))
       .sort((a, b) => b.appearances - a.appearances)
       .slice(0, 20)
 
-    const monthMap: Record<string, MonthlySales> = {}
-    for (const p of purchases || []) {
-      const d = new Date(p.created_at)
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-      const label = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-      if (!monthMap[key]) monthMap[key] = { month: label, count: 0, revenue_cents: 0 }
-      monthMap[key].count += 1
-      monthMap[key].revenue_cents += p.amount_cents
-    }
-    const monthlySales = Object.entries(monthMap)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([, v]) => v)
-      .slice(-6)
-
     setData({
-      totalUsers: totalUsers || 0,
-      totalMenus: (menus || []).length,
-      totalRevenue: (purchases || []).reduce((s, p) => s + p.amount_cents, 0),
-      totalSales: (purchases || []).length,
+      totalUsers: stats?.households_total || 0,
+      totalMenus: stats?.menus_total || 0,
       recipeStats,
-      monthlySales,
     })
     setLoading(false)
   }

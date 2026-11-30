@@ -53,7 +53,7 @@ export async function resolveTenant(): Promise<TenantConfig> {
   if (!subdomain) return DEFAULT_TENANT
 
   const { data, error } = await supabase
-    .from('tenants')
+    .rpc('tenant_branding')
     .select('id, brand_name, primary_color, tagline, logo_url, subdomain')
     .eq('subdomain', subdomain)
     .maybeSingle()

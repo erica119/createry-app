@@ -166,7 +166,7 @@ export default function App() {
       localStorage.removeItem('pending_tenant_id')
       // Look up the tenant and set it
       const { data: tenantData } = await supabase
-        .from('tenants')
+        .rpc('tenant_branding')
         .select('id, brand_name, primary_color, tagline, logo_url, subdomain')
         .eq('id', pendingTenantId)
         .maybeSingle()
@@ -212,7 +212,7 @@ export default function App() {
       // Load the creator's brand first, so even the plan screen shows their app.
       if (data.tenant_id) {
         const { data: brand } = await supabase
-          .from('tenants')
+          .rpc('tenant_branding')
           .select('id, brand_name, primary_color, tagline, logo_url, subdomain')
           .eq('id', data.tenant_id)
           .maybeSingle()
@@ -252,7 +252,7 @@ export default function App() {
       // Use the tenant from their family profile, not the URL
       if (data.tenant_id) {
         const { data: tenantData } = await supabase
-          .from('tenants')
+          .rpc('tenant_branding')
           .select('id, brand_name, primary_color, tagline, logo_url, subdomain')
           .eq('id', data.tenant_id)
           .maybeSingle()

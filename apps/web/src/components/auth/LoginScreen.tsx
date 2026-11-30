@@ -98,7 +98,7 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant, creatorI
           <div className="login-story-copy">
             <span className="login-eyebrow">{creatorIntent ? 'FOR FOOD CREATORS' : isCreatorBranded ? 'A kitchen of your own' : 'GOOD FOOD, LESS GUESSWORK'}</span>
             <h1>{creatorIntent ? <>Your recipes, as an app<span className="login-period">.</span></> : isCreatorBranded ? 'Your kitchen. Your way.' : <>Your week looks<br />better from here<span className="login-period">.</span></>}</h1>
-            <p>{creatorIntent ? 'Your audience plans their week from your recipes and sends the groceries to Instacart. You keep 80%.' : tagline}</p>
+            <p>{creatorIntent ? 'Your audience plans their week from your recipes and sends the groceries to Instacart in one tap.' : tagline}</p>
           </div>
           <div className="login-visual" aria-hidden="true">
             <div className="login-note login-note-top"><span>THE WEEK AHEAD</span><strong>A plan that fits real life.</strong></div>

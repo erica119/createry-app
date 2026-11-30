@@ -37,7 +37,7 @@ const TRAINING = [
   {
     title: 'Understand what you can measure',
     duration: '2 min read',
-    content: 'Use Analytics to learn which recipes and app activity resonate. Look for questions and friction in replies, not just link clicks. Audience subscription commissions are part of the creator offer, but those commissions are not yet displayed in the Earnings dashboard.',
+    content: 'Use Analytics to learn which recipes and app activity resonate. Look for questions and friction in replies, not just link clicks. Your income from subscriptions and recipe packs is in Earnings.',
     action: 'Open analytics', destination: 'analytics' as const,
   },
 ]

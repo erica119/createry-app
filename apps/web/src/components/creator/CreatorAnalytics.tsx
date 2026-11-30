@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 interface Props {
   tenantId: string
   primaryColor: string
+  onOpenEarnings?: () => void
 }
 
 interface RecipeStats {
@@ -30,7 +31,7 @@ interface AnalyticsData {
   monthlySales: MonthlySales[]
 }
 
-export default function CreatorAnalytics({ tenantId, primaryColor }: Props) {
+export default function CreatorAnalytics({ tenantId, primaryColor, onOpenEarnings }: Props) {
   const [data, setData] = useState<AnalyticsData | null>(null)
   const [loading, setLoading] = useState(true)
   const color = primaryColor || '#B8401B'
@@ -104,7 +105,6 @@ export default function CreatorAnalytics({ tenantId, primaryColor }: Props) {
 
   if (!data) return null
 
-  const maxBar = Math.max(...(data.monthlySales.map(m => m.count)), 1)
   const maxAppearances = Math.max(...data.recipeStats.map(r => r.appearances), 1)
 
   const statCard = (icon: string, label: string, value: string | number, sub?: string) => (
@@ -121,51 +121,16 @@ export default function CreatorAnalytics({ tenantId, primaryColor }: Props) {
 
       <div>
         <h2 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 0.25rem', fontSize: '1.5rem' }}>Analytics</h2>
-        <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>Menu usage and recipe pack purchases. Audience subscription commissions are not included here yet.</p>
+        <p style={{ color: '#3F4D45', margin: 0, fontSize: '0.9rem' }}>
+          How your audience uses your recipes.{' '}
+          {onOpenEarnings && <>Income from subscriptions and recipe packs is in <button type="button" className="link-button" onClick={onOpenEarnings}>Earnings</button>.</>}
+        </p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' }}>
         {statCard('👨‍👩‍👧', 'Total Users', data.totalUsers, 'on your platform')}
         {statCard('📅', 'Menus Generated', data.totalMenus, 'all time')}
-        {statCard('🧾', 'Total Sales', data.totalSales, 'recipe pack purchases')}
-        {statCard('💵', 'Pack Share (80%)', `$${(data.totalRevenue * 0.8 / 100).toFixed(2)}`, `$${(data.totalRevenue / 100).toFixed(2)} pack sales gross`)}
       </div>
-
-      {data.monthlySales.length > 0 && (
-        <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E6E0D5' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', color: '#14231C', margin: '0 0 1.5rem', fontSize: '1.1rem' }}>Sales — Last 6 Months</h3>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', height: '140px' }}>
-            {data.monthlySales.map((m, i) => {
-              const barHeight = Math.max(4, Math.round((m.count / maxBar) * 120))
-              return (
-                <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', height: '100%', justifyContent: 'flex-end' }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: '700', color: color }}>{m.count}</div>
-                  <div
-                    style={{
-                      width: '100%', height: `${barHeight}px`,
-                      background: color, borderRadius: '6px 6px 0 0',
-                      opacity: 0.85, transition: 'height 0.3s ease',
-                      position: 'relative',
-                    }}
-                    title={`$${(m.revenue_cents / 100).toFixed(2)} revenue`}
-                  />
-                  <div style={{ fontSize: '0.7rem', color: '#5C6B62', textAlign: 'center', whiteSpace: 'nowrap' }}>{m.month}</div>
-                </div>
-              )
-            })}
-          </div>
-          <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #F2EEE7', display: 'flex', gap: '2rem' }}>
-            <div>
-              <span style={{ fontSize: '0.78rem', color: '#5C6B62' }}>Total sales</span>
-              <span style={{ fontSize: '0.9rem', fontWeight: '700', color: '#14231C', marginLeft: '0.5rem' }}>{data.monthlySales.reduce((s, m) => s + m.count, 0)}</span>
-            </div>
-            <div>
-              <span style={{ fontSize: '0.78rem', color: '#5C6B62' }}>Total revenue</span>
-              <span style={{ fontSize: '0.9rem', fontWeight: '700', color: '#14231C', marginLeft: '0.5rem' }}>${(data.monthlySales.reduce((s, m) => s + m.revenue_cents, 0) / 100).toFixed(2)}</span>
-            </div>
-          </div>
-        </div>
-      )}
 
       {data.recipeStats.length > 0 && (
         <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E6E0D5', overflow: 'hidden' }}>
@@ -210,10 +175,10 @@ export default function CreatorAnalytics({ tenantId, primaryColor }: Props) {
         </div>
       )}
 
-      {data.recipeStats.length === 0 && data.monthlySales.length === 0 && (
+      {data.recipeStats.length === 0 && (
         <div style={{ textAlign: 'center', padding: '3rem', background: '#F2EEE7', borderRadius: '16px', border: '1px dashed #D3CBBE' }}>
           <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📊</div>
-          <p style={{ color: '#3F4D45', margin: 0 }}>Analytics will populate as users generate menus and purchase recipe packs.</p>
+          <p style={{ color: '#3F4D45', margin: 0 }}>Analytics will fill in as households plan menus with your recipes.</p>
         </div>
       )}
 

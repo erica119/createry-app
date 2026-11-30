@@ -148,3 +148,30 @@
 .branding-phone-row { display: flex; align-items: center; gap: 10px; border: 1px solid #E6E0D5; border-radius: 12px; padding: 7px; font-size: .8rem; font-weight: 600; color: #14231C; }
 .branding-phone-row img, .branding-phone-row span { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #F2EEE7; flex-shrink: 0; }
 .branding-phone-cta { margin-top: auto; color: #FFFFFF; border-radius: 12px; padding: 12px 14px; font-size: .85rem; font-weight: 600; }
+
+/* Earnings: one place for subscriptions, packs and payouts */
+.studio-kpi-link { text-align: left; font: inherit; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.studio-kpi-link:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(20,35,28,.18); }
+.studio-kpi-link:focus-visible { outline: 3px solid #FFB38F; outline-offset: 2px; }
+.studio-kpi-link small em { font-style: normal; color: #FFB38F; font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.earnings-section { margin: 8px 0 14px; }
+.earnings-section h3 { font-family: var(--font-display); color: #14231C; margin: 0 0 4px; font-size: 1.2rem; }
+.earnings-section p { color: #5C6B62; margin: 0 0 12px; font-size: .9rem; }
+.earnings-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border: 1px solid #E6E0D5; border-radius: 16px; margin-bottom: 28px; }
+.earnings-mini > div { padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
+.earnings-mini > div + div { border-left: 1px solid #F2EEE7; }
+.earnings-mini strong { font-family: var(--font-display); font-size: 1.6rem; color: #14231C; font-weight: 800; }
+.earnings-mini span { font-size: .8rem; color: #5C6B62; }
+@media (max-width: 640px) {
+  .earnings-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .earnings-mini > div:nth-child(3) { border-left: none; }
+  .earnings-mini > div:nth-child(n+3) { border-top: 1px solid #F2EEE7; }
+}
+.link-button { background: none; border: none; padding: 0; font: inherit; color: #B8401B; font-weight: 600; text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) {
+  .earnings-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .earnings-kpis .studio-kpi-hero { grid-column: 1 / -1; }
+  .earnings-kpis .studio-kpi:not(.studio-kpi-hero) { padding: 14px 16px; border-radius: 16px; }
+  .earnings-kpis .studio-kpi:not(.studio-kpi-hero) strong { font-size: 1.5rem; }
+  .earnings-kpis .studio-kpi:not(.studio-kpi-hero):last-child { grid-column: 1 / -1; }
+}

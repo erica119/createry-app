@@ -237,7 +237,7 @@ export default function CreatorOnboarding({ user }: Props) {
               </div>
               <p style={{ fontSize: '0.8rem', color: '#5C6B62', margin: '0 0 1rem', lineHeight: 1.5 }}>
                 Read the full agreement:{' '}
-                <a href="https://www.notion.so/Platform-Content-License-Agreement-33cf2e6d5092814c8da2dd6bf170f032" target="_blank" rel="noopener noreferrer" style={{ color: '#B8401B', fontWeight: '600' }}>Platform Content License Agreement</a>
+                <a href="/creator-agreement" target="_blank" rel="noopener noreferrer" style={{ color: '#B8401B', fontWeight: '600' }}>Platform Content License Agreement</a>
               </p>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', marginBottom: pclaError ? '0.5rem' : '1.25rem' }}>
                 <input type="checkbox" id="pcla-accept" checked={pclaAccepted} onChange={e => { setPclaAccepted(e.target.checked); setPclaError(false) }} style={{ marginTop: '2px', flexShrink: 0, width: '16px', height: '16px', cursor: 'pointer', accentColor: '#B8401B' }} />

@@ -1,6 +1,6 @@
 import BrandMark from '../shared/BrandMark'
 import { useState } from 'react'
-import { readSignupIntent, clearSignupIntent, slugifyBrand } from '../../lib/signupIntent'
+import { readSignupIntent, clearSignupIntent, slugifyBrand, saveStarterRecipes, dataUrlToBlob } from '../../lib/signupIntent'
 import { readableBrandColor } from '../../lib/brand'
 import { supabase } from '../../lib/supabase'
 import type { User } from '@supabase/supabase-js'
@@ -21,6 +21,8 @@ export default function CreatorOnboarding({ user }: Props) {
   const [subdomainTouched, setSubdomainTouched] = useState(false)
   const [tagline, setTagline] = useState('')
   const [primaryColor, setPrimaryColor] = useState(intent?.color || '#B8401B')
+  const [logo, setLogo] = useState<string | null>(intent?.logo || null)
+  const [logoError, setLogoError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pclaAccepted, setPclaAccepted] = useState(false)
@@ -39,6 +41,34 @@ export default function CreatorOnboarding({ user }: Props) {
   const handleSubdomain = (val: string) => {
     setSubdomainTouched(true)
     setSubdomain(val.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/--+/g, '-'))
+  }
+
+  const handleLogoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { setLogoError('Use a PNG, JPG or WebP image.'); return }
+    if (file.size > 2 * 1024 * 1024) { setLogoError('Logo must be under 2MB.'); return }
+    setLogoError(null)
+    const reader = new FileReader()
+    reader.onload = () => setLogo(typeof reader.result === 'string' ? reader.result : null)
+    reader.readAsDataURL(file)
+  }
+
+  // The logo is optional, so a failed upload never blocks setup; it can be added later in Branding.
+  const uploadLogo = async (newTenantId: string) => {
+    if (!logo) return
+    try {
+      const blob = dataUrlToBlob(logo)
+      const ext = blob.type === 'image/jpeg' ? 'jpg' : blob.type === 'image/webp' ? 'webp' : 'png'
+      const path = `${newTenantId}/logo.${ext}`
+      const { error: uploadError } = await supabase.storage.from('recipe-images').upload(path, blob, { upsert: true, contentType: blob.type })
+      if (uploadError) throw uploadError
+      const { data } = supabase.storage.from('recipe-images').getPublicUrl(path)
+      await supabase.from('tenants').update({ logo_url: data.publicUrl }).eq('id', newTenantId)
+    } catch (err) {
+      console.error('Logo upload failed:', err)
+    }
   }
 
   const handleSave = async () => {
@@ -82,6 +112,8 @@ export default function CreatorOnboarding({ user }: Props) {
         })
       if (profileError) throw profileError
 
+      await uploadLogo(tenant.id)
+      if (intent?.recipes?.length) saveStarterRecipes(tenant.id, intent.recipes)
       setTenantId(tenant.id)
       clearSignupIntent()
       setStep(1)
@@ -190,6 +222,22 @@ export default function CreatorOnboarding({ user }: Props) {
                 <input type="text" value={tagline} onChange={e => setTagline(e.target.value)} placeholder="e.g. Meal plans made simple for busy families" style={inputStyle} />
               </div>
               <div>
+                <label style={labelStyle}>Logo</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '14px', border: '1px solid #E6E0D5', background: logo ? 'white' : readableBrandColor(primaryColor), color: 'white', display: 'grid', placeItems: 'center', overflow: 'hidden', fontWeight: 700, fontSize: '1.3rem', flexShrink: 0 }}>
+                    {logo ? <img src={logo} alt="Your logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : (brandName.trim().charAt(0).toUpperCase() || 'Y')}
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <label style={{ position: 'relative', border: '1.5px solid #E6E0D5', borderRadius: '10px', padding: '0.5rem 0.9rem', fontSize: '0.875rem', fontWeight: 600, color: '#14231C', cursor: 'pointer', background: 'white' }}>
+                      {logo ? 'Change logo' : 'Upload logo'}
+                      <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogoFile} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} />
+                    </label>
+                    {logo && <button type="button" className="link-button" onClick={() => setLogo(null)}>Remove</button>}
+                  </div>
+                </div>
+                <p style={{ color: logoError ? '#dc2626' : '#5C6B62', fontSize: '0.8rem', margin: '0.5rem 0 0' }}>{logoError || (intent?.logo && logo === intent.logo ? 'From your preview on createry.app. Optional.' : 'Optional. A square PNG works best.')}</p>
+              </div>
+              <div>
                 <label style={labelStyle}>Brand color</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <input type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} style={{ width: '48px', height: '48px', borderRadius: '10px', border: '2px solid #E6E0D5', cursor: 'pointer', padding: '2px' }} />
@@ -199,7 +247,7 @@ export default function CreatorOnboarding({ user }: Props) {
                   </div>
                 </div>
                 <div aria-hidden="true" style={{ marginTop: '0.75rem', border: '1px solid #E6E0D5', borderRadius: '14px', overflow: 'hidden' }}>
-                  <div style={{ background: readableBrandColor(primaryColor), color: 'white', padding: '0.7rem 1rem', fontWeight: 700, fontSize: '0.9rem' }}>{brandName.trim() || 'Your brand'}</div>
+                  <div style={{ background: readableBrandColor(primaryColor), color: 'white', padding: '0.7rem 1rem', fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>{logo && <img src={logo} alt="" style={{ width: '26px', height: '26px', borderRadius: '7px', background: 'white', objectFit: 'contain' }} />}{brandName.trim() || 'Your brand'}</div>
                   <div style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', background: '#FBF8F3' }}>
                     <span style={{ fontSize: '0.85rem', color: '#3F4D45' }}>This week: 7 dinners planned</span>
                     <span style={{ background: readableBrandColor(primaryColor), color: 'white', borderRadius: '999px', padding: '0.35rem 0.8rem', fontSize: '0.8rem', fontWeight: 600 }}>Shop</span>

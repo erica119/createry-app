@@ -87,7 +87,8 @@ async function fetchHtml(value: string): Promise<{ html: string; finalUrl: URL }
         ...await Deno.resolveDns(url.hostname, 'A').catch(() => [] as string[]),
         ...await Deno.resolveDns(url.hostname, 'AAAA').catch(() => [] as string[]),
       ]
-      if (!addresses.length || addresses.some(isPrivateAddress)) throw new Error('invalid url')
+      if (!addresses.length) throw new Error('dns unavailable')
+      if (addresses.some(isPrivateAddress)) throw new Error('private address')
       const res = await fetch(url, {
         redirect: 'manual',
         signal: controller.signal,
@@ -198,8 +199,9 @@ Deno.serve(async (req) => {
       const { html, finalUrl } = await fetchHtml(url)
       const { title, image } = parsePreview(html, finalUrl)
       return { url, title, image }
-    } catch {
-      return { url, title: null, image: null }
+    } catch (e) {
+      const reason = String((e as Error)?.message || e).slice(0, 60)
+      return { url, title: null, image: null, error: reason }
     }
   }))
 

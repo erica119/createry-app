@@ -29,7 +29,6 @@ export async function resolveTenant(): Promise<TenantConfig> {
   }
 
   const subdomain = creatorParam || localStorage.getItem('creator_subdomain')
-  console.log('resolveTenant called, subdomain:', subdomain, 'creatorParam:', creatorParam, 'localStorage:', localStorage.getItem('creator_subdomain'))
 
   if (!subdomain) return DEFAULT_TENANT
 
@@ -39,7 +38,6 @@ export async function resolveTenant(): Promise<TenantConfig> {
     .eq('subdomain', subdomain)
     .maybeSingle()
 
-  console.log('tenant query result:', data, 'error:', error)
   if (error || !data) {
     console.warn(`Tenant not found for subdomain: ${subdomain}`, error)
     return DEFAULT_TENANT

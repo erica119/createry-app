@@ -156,7 +156,7 @@ export default function LoginScreen({ onGoogleSignIn, onSignIn, tenant }: Props)
             </svg>
             Google
           </button>
-          <p className="login-reassurance">Free to get started. No credit card required.</p>
+          <p className="login-reassurance">Try it free first. Cancel anytime.</p>
           <nav className="login-legal" aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a></nav>
         </div>
       </section>

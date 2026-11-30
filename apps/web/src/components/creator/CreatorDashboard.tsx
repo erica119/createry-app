@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { getVerifiedAccessToken, handleMenuAuthError } from '../../lib/verifiedSession'
 import { getLocalWeekStartKey } from '../../lib/dates'
+import { firstNameOf } from '../../lib/people'
 import type { User } from '@supabase/supabase-js'
 import RecipeForm from '../recipes/RecipeForm'
 import OnboardingWizard from '../onboarding/OnboardingWizard'
@@ -187,15 +188,12 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
     setStartingCheckout(true)
     setSubError(null)
     try {
-      const priceId = selectedPlan === 'monthly'
-        ? 'price_1TNdqeJzNLT19Phao9z7oH4u'
-        : 'price_1TNdwNJzNLT19PhaZF15La1v'
       const { data: { session } } = await supabase.auth.getSession()
       if (!session?.access_token) throw new Error('Please sign in again to subscribe.')
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/creator-subscription`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}`, 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
-        body: JSON.stringify({ price_id: priceId, creator_id: user.id, tenant_id: tenantId })
+        body: JSON.stringify({ plan: selectedPlan, tenant_id: tenantId })
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Failed to start checkout')
@@ -562,13 +560,13 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🍽️</div>
           <h1 style={{ fontFamily: 'var(--font-display)', color: '#1F3B30', fontSize: '2rem', margin: '0 0 0.5rem' }}>Choose your plan</h1>
-          <p style={{ color: '#52645A', margin: 0 }}>Start with a 7-day free trial. Cancel anytime.</p>
+          <p style={{ color: '#52645A', margin: 0 }}>Your first 30 days are free. You won't be charged until day 31, and you can cancel anytime.</p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
           {([
-            { plan: 'monthly' as const, label: 'Monthly', price: '$199', period: '/month', savings: null },
-            { plan: 'annual' as const, label: 'Annual', price: '$1,999', period: '/year', savings: 'Save $389' },
+            { plan: 'monthly' as const, label: 'Monthly', price: '$99', period: '/month', savings: null },
+            { plan: 'annual' as const, label: 'Annual', price: '$999', period: '/year', savings: 'Save $189' },
           ]).map(({ plan, label, price, period, savings }) => (
             <div
               key={plan}
@@ -655,7 +653,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
             <BrandMark tenant={tenant} onDark creator />
           </span>
           <div className="creator-topbar-right">
-            <span className="nav-greeting">Hi, {tenant?.brand_name || 'Creator'}!</span>
+            <span className="nav-greeting">Hi, {firstNameOf(user, 'Creator')}!</span>
             <button className="creator-signout" onClick={onSignOut}>Sign out</button>
             <button className="creator-menu-toggle" onClick={() => setMenuOpen(o => !o)} aria-label="Open creator navigation" aria-expanded={menuOpen}>☰</button>
           </div>
@@ -705,8 +703,8 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               </> : <>
                 <div className="instacart-copy">
                   <span className="launch-label"><span className="launch-dot" /> NEW IN CREATERY</span>
-                  <h1>{creatorInstacartLive ? 'One-Click Instacart Ordering is LIVE!' : 'Instacart ordering is coming October 2026!'}</h1>
-                  <p>{creatorInstacartLive ? 'Plan the week, build your list, and open it in Instacart to review your cart and checkout.' : 'Plan the week and build your list today. Instacart ordering is on the way.'}</p>
+                  <h1>Shop your whole week on Instacart</h1>
+                  <p>{creatorInstacartLive ? 'Your list is ready. Open it in Instacart to pick your store, review products and check out.' : 'Plan the week, build your list, then send it to Instacart in one tap. Your audience gets the same flow.'}</p>
                   <button onClick={() => setView('shopping')}>Explore shopping <span aria-hidden="true">↗</span></button>
                 </div>
                 <div className="instacart-art" aria-hidden="true">
@@ -1336,7 +1334,7 @@ export default function CreatorDashboard({ user, tenantId, onSignOut }: Props) {
               {payouts.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2rem', background: '#F5E8D7', borderRadius: '16px', border: '1px dashed #CAB7A4' }}>
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🏦</div>
-                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>No payouts yet. Payouts are processed weekly.</p>
+                  <p style={{ color: '#52645A', margin: 0, fontSize: '0.9rem' }}>No payouts yet. Stripe pays your share directly to your connected account.</p>
                 </div>
               ) : (
                 <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #DDCDBB', overflow: 'hidden' }}>
